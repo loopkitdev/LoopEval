@@ -212,7 +212,7 @@ hash have no surviving traces.
 | [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) | *Correction*: E91, E95–E101, C56, C80, C81, C82 re-scored on the fixed replays of the 19 field-IRC donors (scorers read pre-fix m1rep files; three runs inherited the flags) | — | done (job 875 + scorer re-runs) | **Current Loop 68.00 / 64.75 / 60.44, not 68.51 / 65.78 / 61.66; gap to 70 % 0.43 / 2.63 / 7.31 (was 0.39 / 1.93 / 6.23).** Mean gains move ≤ 0.1. No entry's reading changed; five intervals moved across zero (listed). Loop Adaptive's no-entry lead at matched t<70 shrinks by 0.35–0.43 |
 | [E103](#e103--correction-2026-12-24-loop-adaptives-generator-figures-e84-e77-with-the-loop-arms-on-standard-rc) | *Correction*: E84 and E77's generator line rescored with the 39 integral-RC donors' Loop arms re-run stripped (job 878); adaptive's figures, re-derived by review | — | done | **Loop Adaptive's generator gain over current Loop rises: own entries median +1.8 to +3.0 by training (was +1.4 to +2.6); over gr2 + slow RC +2.7 to +3.9 (was +2.3 to +3.7).** Burden and guard hold before and after |
 | [E105](#e105--correction-2026-12-25-rows-that-mixed-a-stored-statistic-with-a-fresh-one-e91s-base-arm-loop-adaptives-rep-row) | *Correction*: C56, E91 and E88 rows re-scored with the bar and the arms on one disruption mask; E91's base arm is sBN, not B; E102's "no mixed pair"; Loop Adaptive's rep row with the fixed g 0.70 files; E103's one-training figures; C80's defended-share premise | — | done 2026-12-25; not yet re-derived | **No reading changed**: every interval that spanned zero still does. C80's premise item 3 is not shown (the rejection does not rest on it) |
-| [E104](#e104--an-as-deployed-reference-arm-on-the-representative-cohort) | *Experiment*: current Loop as people run it. Each rep_v33 person on their own deployed configuration (integral RC and/or the glucose-based factor where deployed), ×1.00, own / half / no entries; the stock `pure` arm stays beside it | — | done 2026-12-25 | **As deployed is +0.43 TIR [+0.22, +0.68] and +0.05 t<70 over stock** on the cohort (the 20 people: +2.53, +0.28), and closes those people's gap to the field from −2.93 to −0.40. Against it gr2 + standard RC gains +0.96 where it gained +1.17 against stock; the other arms are placed at more insulin and move by less than their placement uncertainty |
+| [E104](#e104--an-as-deployed-reference-arm-on-the-representative-cohort) | *Experiment*: current Loop as people run it. Each rep_v33 person on their own deployed configuration (integral RC and/or the glucose-based factor where deployed), ×1.00, own / half / no entries; the stock `pure` arm stays beside it | — | done 2026-12-25; **as-deployed rows provisional: the deployed settings are known wrong for five of the 70 Loop people (TIDEPOOL-402), rebuild pending** | **As deployed is +0.43 TIR [+0.22, +0.68] and +0.05 t<70 over stock** on the cohort (the 20 people: +2.53, +0.28), and closes those people's gap to the field from −2.93 to −0.40. Against it gr2 + standard RC gains +0.96 where it gained +1.17 against stock; the other arms are placed at more insulin and move by less than their placement uncertainty |
 | [E101](#e101--the-class-1--class-2-switch-is-worth-005-to-015-tir-at-equal-lows-and-it-sits-under-every-vs-current-loop-number) | *Experiment*: does any ledger bed mix `--mid-absorption-isf`, and how big is the class-1 -> class-2 switch with no mechanism change? | **+0.05 to +0.15 TIR at equal mean t<70** (+0.27 to +0.36 at the deployed dial), t<70 +0.019 to +0.036 | measured | Registered prediction (no bed mixes the flag) REFUTED: every bed does, and the flag tracks the ARM -- current Loop is class 1, every candidate class 2. A-vs-B rows are clean; levels vs current Loop and the guard's own bar are not |
 | [E91](#e91--does-c61-survive-tidepool-304s-exact-slow-rc) | *Experiment*: C61's `qZ240` and `B` re-run under `--candidate-slow-rc-recompute-min 5`, the exact slow RC that ships since `9b628587`; same donors, regimes and dial as job 743 | qZ240 − B +0.29 [−0.02, +0.62] mean TIR; **−0.31 [−0.51, −0.09] at matched t<70** | **C61's gain over its base withdrawn** | Registered before results. None of C61's 6,975 replays nor C56's 4,650 carry the flag (checked: 0 of each). The shared-error defense does not cover C61 because its mechanism changes *when* slow RC updates and the approximation changes the same thing — the error is in the same place as the change, so it does not cancel |
 | [E92](#e92--the-integral-rc-clock-gate-overwrites-useirc-rather-than-narrowing-it--a-latent-hazard-with-no-victim-among-the-scored-arms) | *Experiment*: what `--candidate-irc-gate-start-hour/-end-hour` actually does | — | done; **original premise withdrawn** | **The gate overwrites `useIRC` rather than narrowing it** (gate-set-IRC-off vs gate-set-IRC-on: 0 of 6,631 differing; gate vs no-gate: 47.9 mg/dL). **But its original claim — that this turned integral RC on where it was never requested — was FALSE: no arm passes both the gate and `--candidate-integral-rc`, so the gate flags ARE how C58's "integral RC 0–8 am" was delivered.** A latent hazard with no victim; all markings removed from C61/C62/C65/C66. The number it produced (+0.614 at ×1.00, **+0.327 at matched lows**, 80 replays) is the size of overnight integral RC, not of a confound, and bddp05 (+0.344 → −1.515) shows it is not a level shift. **The live finding is elsewhere: `qZ240 − iN8z` +0.33 [−0.06, +0.57] spans zero, so quiet slow RC alone is not established, and C62–C66 all sit on `qZ240`.** Four roles each stopped one level short — presence, hours, comparator, and finally how the arms were built |
@@ -223,7 +223,8 @@ hash have no surviving traces.
 | [C80](#c80--shape-of-day-target-aim-lower-in-the-hours-that-fall-least-higher-in-the-hours-that-fall-undefended) | Shape-of-day target on gr2 + slow RC B: per-local-hour correction-range offsets by decision hour (new `--candidate-target-hourly`), −5 / −10 at 02–06 for the calm window, against the same offset at 21–01 and 11–15, and +10 / −10 by shape against its mirror | goal / clock | **rejected (pilot, job 868)** | Premise measured on the field (1,030 weighted donors): night's calm is on the rising side (falling 5th percentile −32 against −37, worth ~5 mg/dL of target), the calm hours are 03–08 and 00–02 are the day's worst for t<54, and descents through 90 are defended 41 % at night against 78 % by day. The replay body's low response has no clock and is too shallow in both blocks, so absolute t<70 is not the field's in either. **Result: the calm window is the worst place to lower the target — same lows and mean glucose as the daytime window for −0.166 TIR [−0.215, −0.123], 4.5 TIR per point of t<70 against the dial's 10.5 — because the night is already in range (night TIR 79.6 %). The shape (+10 early night, −10 pre-dawn) cuts early-night t<70 8–9 % and t<54 7–10 % at the dial's price, not better. Depth-and-hour premise holds in 36 of 36 cells** |
 | [C81](#c81--fewer-or-smaller-manual-boluses-what-a-change-in-the-persons-bolusing-buys-on-the-low-side) | A measured behavior change, not an algorithm candidate (Pete, 2026-12-23): on gr2 + slow RC B, drop or shrink a share of the person's manual boluses (all, meal-time, corrections), or replace them with a share of the calculator's suggestion; rep_v33 first | scored on rep_v33 (job 870): every arm lowers t<70 and TIR at the needs dial's own price; none separable from the dial at equal t<70; dropping all boluses is 1.4 points below it; corrections carry about 1.5× the t<70 and 2× the t<54 of meal-time boluses per unit |
 | [C82](#c82--dosing-sooner-after-an-outage-an-upper-bound-screen) | Recovery after outages of 30 min or more (TIDEPOOL-382): the replay's excess out-of-range time after them is 0.2 points; upper-bound arm = `B` with full automatic-bolus application everywhere | closed (job 872): the upper bound removes 0.03 of the 0.2 points, nothing in the first hour; no resume rule built |
-| [C83](#c83--integral-rc-on-gr2--slow-rc-b-on-the-ice-generator) | Integral RC (with clamp, all day) on gr2 + slow RC B, on the ICE generator (TIDEPOOL-372): the shipped exclusion rests on replay only (C58) | dose-more (RC) | run (simbox job 877); own-entries row re-derived by review; C83b (real meals, Mac job 879) run 2026-12-25, not yet re-derived | **Generator, 166 donors: own entries +1.46 TIR [+1.00, +1.93] at equal t<70, which replay (C58) did not show; with each person's real meals held identical in both arms (C83b) +1.23 and +1.22 on the two trainings, t<54 unchanged, lows moved toward the night; no entries t<70 +0.54, t<54 +0.19 at ×1.00 with no equal-lows reading inside either dial.** gen.py's default path carries deployed integral RC for 39 donors: a level error of +0.54 / +0.74 TIR in a B arm |
+| [C84](#c84--integral-rc-on-gr2--slow-rc-b-on-the-representative-cohort-replay) | Integral RC (with clamp, all day) on gr2 + slow RC B for everyone on rep_v33, replay: `sBI` on the needs dial, three regimes, placed by `one_setting` against stock and against B | dose-more (RC) | **registered 2026-12-25, not queued**: waits on the corrected deployed configuration (TIDEPOOL-402) and the next box start | — (prediction: +0.2 to +0.6 over B in the central case, not a gain with no entries) |
+| [C83](#c83--integral-rc-on-gr2--slow-rc-b-on-the-ice-generator) | Integral RC (with clamp, all day) on gr2 + slow RC B, on the ICE generator (TIDEPOOL-372): the shipped exclusion rests on replay only (C58) | dose-more (RC) | run (simbox job 877); own-entries row re-derived by review; C83b (real meals, Mac job 879) run 2026-12-25, not yet re-derived | **Generator, 166 donors: own entries +1.46 TIR [+1.00, +1.93] at equal t<70, which replay (C58) did not show; with each person's real meals held identical in both arms (C83b) +1.23 and +1.22 on the two trainings, t<54 unchanged, bottom tenth of per-person gain −0.25 and −0.35 at ×1.00, lows moved toward the night and waking below 70 up; no entries t<70 +0.54, t<54 +0.19 at ×1.00 with no equal-lows reading inside either dial.** gen.py's default path carries deployed integral RC for 39 donors: a level error of +0.54 / +0.74 TIR in a B arm |
 
 ---
 
@@ -8611,6 +8612,43 @@ largest catalogued low setups (`docs/situations.md` S3, S4) follow the person's 
     3,926 wake days).
 - **Status: screened, closed. Dosing sooner after an outage has nothing to recover that this replay can score.**
 
+## C84 · Integral RC on gr2 + slow RC B, on the representative cohort (replay)
+
+**Registered 2026-12-25 before any replay; sized, not queued** (TIDEPOOL-372). It waits on two things: the corrected
+deployed configuration for the five Loop people of TIDEPOOL-402 (three of them replay on the wrong insulin curve in
+every arm), and the next start of the compute box, which is the user's call.
+
+- **Why.** [C83b](#c83--integral-rc-on-gr2--slow-rc-b-on-the-ice-generator) found +1.2 TIR at equal t<70 on the
+  generator with real meals, lows moved toward the night. The only replay evidence
+  ([C58](#c58--overnight-model-terms-for-tight-control-mornings)) is gated to 00:00–08:00 and on the exact-recompute slow
+  RC. There is no all-day integral RC arm on B, placed by `one_setting`, on rep_v33.
+- **Arm.** `sBI`: each person's stored `sB` command (gr2 + slow RC B) with `--candidate-integral-rc
+  --candidate-integral-rc-clamp` added and nothing else changed, for everyone, twiist included; needs ×0.90, ×0.95,
+  ×1.00, ×1.05, ×1.10; own, half and no entries. 155 people × 3 × 5 = 2,325 replays (job 742, 3,192 replays of the same
+  length, is the size reference: under an hour on the box by estimate, not measured for this arm). Standard RC in the
+  reference and in `sB`: the builder asserts the deployed flag `--integral-rc` is absent from every line it writes and
+  the two candidate flags are present on every line. One binary and one export per person, those of the stored `sB`
+  file, unless the corrected configuration forces a rebuild of the reference arms, in which case `pure`, `sB` and `sBI`
+  are re-run together.
+- **Controls, before any figure is read.** Three stored `sB` commands re-run verbatim must reproduce their stored
+  stats. For one person who deploys integral RC with clamp, `sBI` ×1.00 must differ from `sB` ×1.00 (the flag acts) and
+  the count of people whose `sBI` equals `sB` to the step is printed; expected 0 of 155.
+- **Read-out** (`one_setting`, current = `pure`, the stock arm): `sBI` placed once under the full guard; mean
+  per-person TIR gain over stock and over `sB` at each arm's own placed setting, central / stress / no entries,
+  placement redone per resample; **the 10th percentile of per-person gain beside each mean, placement redone per
+  resample**; share losing, by more than 1 and 3 points, worst person. t<54, LBGI / HBGI, mean glucose, the
+  00:00–08:00 block (TIR, t<70) and the reading nearest 08:00 in range / below 70 beside it. The depth-band and
+  hour-block table (`premise_check`) for `sBI` against `sB` before any conclusion. The same rows for the people who
+  deploy integral RC (C58: they lose) and for the rest, the membership taken from the corrected configuration.
+- **Test.** Integral RC on B is a gain on the cohort if `sBI` over `sB`, each at its placed setting, is above zero with
+  the lower bound over zero in the central case, without t<54 above `sB`'s and without the stress or no-entries row
+  below zero. Otherwise the exclusion stands on replay.
+- **Prediction.** Central: +0.2 to +0.6 over `sB`, lower bound near zero, smaller than the generator's +1.2. Placed at
+  less insulin than `sB`, bound by the no-entries or stop group. No entries: not a gain. Night t<70 up, day t<70 down at
+  equal total, as on the generator. The bottom tenth below `sB`'s.
+- **Limits.** Replayed glucose has no low floor until replay's engine fix (TIDEPOOL-364); the arm is re-placed with the
+  others when that lands.
+
 ## E105 · Correction, 2026-12-25: rows that mixed a stored statistic with a fresh one, E91's base arm, Loop Adaptive's rep row
 frontier. Re-scores only; no replay was run. `runs/2026-12-25-samerule/` (`score_c56x.py`, `score_c61x.py`, `adp304_fix.py`,
 `headline304_bar.py`, `repgoal_today.py`, `broad_gain.py`, `bedgap.py` and their logs; the export and pin audit is
@@ -8686,6 +8724,21 @@ stock Loop for everyone** (`pure`: standard RC, no glucose-based application fac
 the candidate better than stock Loop", and it is not the population as it runs today: on rep_v33, 23 of the 155 replayed
 people (20 of the 145 weighted, 17 % of weight) deploy integral RC with clamp, the glucose-based factor, or both. This entry
 adds the second reference arm, named apart as the naming rule requires: **as deployed**.
+**Marked 2026-12-25 (project, TIDEPOOL-402): the as-deployed rows below rest on deployed settings now known wrong for five
+of the cohort's 70 Loop people.** Replay found that g04 and d03 run standard RC (this arm gives both integral RC with
+clamp); that h03, d15 and d08 run the glucose-based factor (this arm gives it to none of them: h03 and d08 are counted
+under "deployed = stock", d15 gets integral RC only); and that d08, d03 and g04 run a 180-minute, peak-75 insulin curve
+that no arm here gives them, the stock arm included. So "the 20 people with integral RC and/or the factor", their 16.9 %
+of weight, and every as-deployed figure in this entry are provisional until the arm is rebuilt on the corrected
+configuration; the size of the change is not known. What can be said from the rows already here, own entries, 145
+weighted (`own_entries_rows.csv`): three of the five carry weight (g04 0.34 %, h03 0.54 %, d08 0.50 %; d03 and d15 are
+replayed and unweighted). g04 supplies +7.43 of its own TIR to the as-deployed arm through a mechanism it does not run;
+with g04 set back to its stock file the cohort's as deployed − stock is +0.40 where the table says +0.43, and as
+deployed − field −0.51 where it says −0.48. h03 and d08 sit 7.95 and 5.44 TIR below their record on the stock file
+they were given; what the corrected settings do to that is not measured here. With g04 out and h03 and d08 in, the group
+would be 21 people and 17.6 % of weight. The stock rows for d08 and g04 move too, since the curve is in every arm. The
+rows against stock for the lead arms are affected only through the curve of d08 and g04, the two of those three who carry weight.
+
 - **Arm.** `dep` at needs ×1.00 in the three regimes (own, half, no entries). For a person whose deployed setup is stock, and
   for twiist, it is that person's stored `pure` file. For the 23 it is a new replay: that person's stored `pure` command with
   the deployed flags from `replay_config.json` added (`--integral-rc --integral-rc-clamp` for 19, the factor's five flags
@@ -9018,6 +9071,11 @@ Levels, for scale only: `B` ×1.00 TIR 77.37, t<70 2.36, t<54 0.77 with own entr
     −0.91 [−1.61, −0.46] with 21 and 16 people losing more than a point.
   - **Not covered:** no entries (C83b ran own entries only); any replay bed. The 10th percentile here involves no
     placement.
+  - **Conclusion (wording set by project, 2026-12-25).** On the generator with real meals (166 donors, unweighted, own
+    entries), integral RC on top of gr2 + slow RC B adds 1.2 TIR at equal time below 70 on both trainings, with time
+    below 54 unchanged and a bottom tenth of per-person TIR gain of −0.25 to −0.35 at ×1.00; it shifts lows toward the
+    night, and waking below 70 rises. Whether it is a gain on the representative cohort is not shown: there is no placed
+    rep_v33 arm yet ([C84](#c84--integral-rc-on-gr2--slow-rc-b-on-the-representative-cohort-replay), registered).
   - `runs/2026-12-24-irc-gen/realmeals/` (`arms.py`, `c83b_score.py`, `c83b_more.py`, `score_both.log`, `more.log`,
     `premise_s0.log`, `premise_s1.log`).
 - **C83 (sampled meals) per training, at ×1.00, for the same guard columns** (`realmeals/more.log`): own entries, training
