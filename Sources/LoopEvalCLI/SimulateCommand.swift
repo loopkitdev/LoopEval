@@ -950,14 +950,18 @@ struct SimulateCommand: AsyncParsableCommand {
         } else if triggerBody {
             let personPath = dataDir.map { URL(fileURLWithPath: $0).appendingPathComponent("low_response_trigger.json") }
             if let p = personPath, FileManager.default.fileExists(atPath: p.path) {
-                let t = try JSONDecoder().decode(LowResponseModel.Trigger.self, from: Data(contentsOf: p))
+                var t = try JSONDecoder().decode(LowResponseModel.Trigger.self, from: Data(contentsOf: p))
                 if t.nightLevel != nil || t.nightSigma != nil, donorTz == nil, recordedOffsets == nil {
                     throw ValidationError("low_response_trigger.json sets nightLevel / nightSigma and the run has no donor clock, so `night` would be read on the HOST machine's zone. Pass --local-timezone <zone>, or UTC to say you mean UTC.")
                 }
+                if lowResponseKeepWhenLower { t.keepWhenLower = true }
                 lowResponse = LowResponseModel.defaultTrigger(t)
-                bodyLowResponse = "trigger:person"
+                bodyLowResponse = "trigger:person" + (lowResponseKeepWhenLower ? "+keepWhenLower" : "")
                 printStderr("Low response: person trigger \(String(format: "%.1f", t.level)) mg/dL, size \(String(format: "%.1f", t.sizeMgdl)) mg/dL; insulin scaling cap \(resolvedScaleCap) power \(resolvedScalePower); glucose effectiveness \(resolvedGE)\n")
             } else {
+                if lowResponseKeepWhenLower {
+                    throw ValidationError("--low-response-keep-when-lower needs the export's low_response_trigger.json (the population trigger has no per-person file to carry it)")
+                }
                 lowResponse = LowResponseModel.defaultTrigger(nil)
                 bodyLowResponse = "trigger:population"
                 printStderr("Low response: population trigger (no low_response_trigger.json in the export; fit one with python -m loopeval_analysis.low_response_trigger); insulin scaling cap \(resolvedScaleCap) power \(resolvedScalePower); glucose effectiveness \(resolvedGE)\n")

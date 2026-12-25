@@ -341,6 +341,9 @@ struct SimulateBodyFlags: ParsableArguments {
     @Option(name: .customLong("high-response-model"), help: "JSON LowResponseModel with mirror: true (research): the high-side defense (walks, unlogged corrections) in the expected-value difference form — h(counterfactual) minus h(field), subtracted. Requires --candidate-counterfactual.")
     var highResponseModel: String? = nil
 
+    @Flag(name: .customLong("low-response-keep-when-lower"), help: "RESEARCH (TIDEPOOL-364), off by default. With the trigger body: while the replayed glucose is at or below the recorded glucose, do not subtract more of the person's recorded low treatment than the replay adds at that step. Without it a replay that stays low after its one treatment keeps losing the recorded treatments and can fall without limit.")
+    var lowResponseKeepWhenLower: Bool = false
+
     @Option(name: .customLong("low-response-subtract-csv"), help: "CSV (t ISO8601, delta mg/dL) of the FIELD's low-response effect per CGM sample (change since the previous sample), removed from the field's glucose change in the counterfactual advance — an ICE adjustment, never an absolute-CGM edit. Pair with --low-response-model. Requires --candidate-counterfactual.")
     var lowResponseSubtractCsv: String? = nil
 
@@ -1034,6 +1037,7 @@ extension SimulateCommand {
     var lowResponseModel: String? { get { body.lowResponseModel } set { body.lowResponseModel = newValue } }
     var highResponseModel: String? { get { body.highResponseModel } set { body.highResponseModel = newValue } }
     var lowResponseSubtractCsv: String? { get { body.lowResponseSubtractCsv } set { body.lowResponseSubtractCsv = newValue } }
+    var lowResponseKeepWhenLower: Bool { get { body.lowResponseKeepWhenLower } set { body.lowResponseKeepWhenLower = newValue } }
     var cfGapReanchorMin: Double { get { body.cfGapReanchorMin } set { body.cfGapReanchorMin = newValue } }
     var patientIsf: String { get { body.patientIsf } set { body.patientIsf = newValue } }
     var patientInsulinModel: String? { get { body.patientInsulinModel } set { body.patientInsulinModel = newValue } }

@@ -122,6 +122,22 @@ public struct LowResponseModel: Codable, Sendable {
         /// Depth scaling (opt-in): each further mg/dL the projection's running minimum falls below `level` adds
         /// depthSlope mg/dL of treatment, times the probability treated so far (field: about 0.56 within person).
         public var depthSlope: Double? = nil
+        /// RESEARCH, off by default (nil or false = today's body, bit-identical). When true, a recorded-side
+        /// response is not subtracted beyond what the replayed side adds at the same step while the
+        /// replayed glucose is at or below the recorded glucose.
+        ///
+        /// Why: the body treats once per approach and not again until its projection recovers past the
+        /// gate, while the recorded side treats on the record's own schedule. A replay still low from
+        /// an earlier episode therefore adds nothing and keeps losing the person's real treatments:
+        /// on one person with the pull-back term off, from the first step under 40 to the month's end
+        /// the replayed side added 0 mg/dL and the recorded side subtracted 1,316 in 182 entries
+        /// (TIDEPOOL-364, 2026-12-25). The subtraction exists because a replay that is NOT low did
+        /// not need the treatment the record contains; a replay lower than the record needed it at
+        /// least as much.
+        ///
+        /// Written as a clamp on the NET, not a skip of the subtraction, so identity holds: there
+        /// both sides compute the same mass at the same step and the net is zero either way.
+        public var keepWhenLower: Bool? = nil
         /// The response curve's centre and spread during the model's night window (`nightStartHour`
         /// ..< `nightEndHour`, default 0..<6, by the DONOR's clock: `EvalConfig.localClock`).
         ///
@@ -366,8 +382,10 @@ final class LowResponseState {
                 return dm * tg.sizeMgdl + deeper
             }
             let a = mass(0, bg, trend), f = mass(1, fieldBg, fieldTrend)
+            let lower = (tg.keepWhenLower ?? false) && bg.isFinite && fieldBg.isFinite && bg <= fieldBg
+            let fr = lower ? min(f, a) : f
             if a != 0 { start(t, a, 1) }
-            if f != 0 { remove(t, f, 1); gated.append((t, f)) }
+            if fr != 0 { remove(t, fr, 1); gated.append((t, fr)) }
             return
         }
         if let cv = model.curve {
