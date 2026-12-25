@@ -211,7 +211,7 @@ hash have no surviving traces.
 | [E100](#e100--at-equal-lows-the-four-arms-are-not-one-mechanism-loop-adaptive-leads-and-with-no-entries-the-reading-is-clean) | *Experiment*: the four M2-era arms against EACH OTHER at matched weighted-mean t<70, on the existing m1rep replays | Ordering adp > nrB > sB > std in the weighted MEAN (the three Loop arms' medians all span zero). Adaptive's no-entry lead survives matching on the guard column (`std - adp` -3.77 [-5.64, -1.91]) and holds the best worst-case t<54; with own entries it carries a broad severe-low penalty (63 % of weight over 0.25 against 36-39 %) | measured, amended twice the same day | Registered prediction (all gaps near zero, the arms being one mechanism) refuted. Loop Adaptive's OWN placement is outside its replayed nat grid -- only the direction that moves it up to the others' low side is readable. Its other three objections stand |
 | [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) | *Correction*: E91, E95–E101, C56, C80, C81, C82 re-scored on the fixed replays of the 19 field-IRC donors (scorers read pre-fix m1rep files; three runs inherited the flags) | — | done (job 875 + scorer re-runs) | **Current Loop 68.00 / 64.75 / 60.44, not 68.51 / 65.78 / 61.66; gap to 70 % 0.43 / 2.63 / 7.31 (was 0.39 / 1.93 / 6.23).** Mean gains move ≤ 0.1. No entry's reading changed; five intervals moved across zero (listed). Loop Adaptive's no-entry lead at matched t<70 shrinks by 0.35–0.43 |
 | [E103](#e103--correction-2026-12-24-loop-adaptives-generator-figures-e84-e77-with-the-loop-arms-on-standard-rc) | *Correction*: E84 and E77's generator line rescored with the 39 integral-RC donors' Loop arms re-run stripped (job 878); adaptive's figures, re-derived by review | — | done | **Loop Adaptive's generator gain over current Loop rises: own entries median +1.8 to +3.0 by training (was +1.4 to +2.6); over gr2 + slow RC +2.7 to +3.9 (was +2.3 to +3.7).** Burden and guard hold before and after |
-| [E104](#e104--an-as-deployed-reference-arm-on-the-representative-cohort) | *Experiment*: current Loop as people run it. Each rep_v33 person on their own deployed configuration (integral RC and/or the glucose-based factor where deployed), ×1.00, own / half / no entries; the stock `pure` arm stays beside it | — | registered 2026-12-25, running | — |
+| [E104](#e104--an-as-deployed-reference-arm-on-the-representative-cohort) | *Experiment*: current Loop as people run it. Each rep_v33 person on their own deployed configuration (integral RC and/or the glucose-based factor where deployed), ×1.00, own / half / no entries; the stock `pure` arm stays beside it | — | done 2026-12-25 | **As deployed is +0.43 TIR [+0.22, +0.68] and +0.05 t<70 over stock** on the cohort (the 20 people: +2.53, +0.28), and closes those people's gap to the field from −2.93 to −0.40. Against it gr2 + standard RC gains +0.96 where it gained +1.17 against stock; the other arms are placed at more insulin and move by less than their placement uncertainty |
 | [E101](#e101--the-class-1--class-2-switch-is-worth-005-to-015-tir-at-equal-lows-and-it-sits-under-every-vs-current-loop-number) | *Experiment*: does any ledger bed mix `--mid-absorption-isf`, and how big is the class-1 -> class-2 switch with no mechanism change? | **+0.05 to +0.15 TIR at equal mean t<70** (+0.27 to +0.36 at the deployed dial), t<70 +0.019 to +0.036 | measured | Registered prediction (no bed mixes the flag) REFUTED: every bed does, and the flag tracks the ARM -- current Loop is class 1, every candidate class 2. A-vs-B rows are clean; levels vs current Loop and the guard's own bar are not |
 | [E91](#e91--does-c61-survive-tidepool-304s-exact-slow-rc) | *Experiment*: C61's `qZ240` and `B` re-run under `--candidate-slow-rc-recompute-min 5`, the exact slow RC that ships since `9b628587`; same donors, regimes and dial as job 743 | qZ240 − B +0.29 [−0.02, +0.62] mean TIR; **−0.31 [−0.51, −0.09] at matched t<70** | **C61's gain over its base withdrawn** | Registered before results. None of C61's 6,975 replays nor C56's 4,650 carry the flag (checked: 0 of each). The shared-error defense does not cover C61 because its mechanism changes *when* slow RC updates and the approximation changes the same thing — the error is in the same place as the change, so it does not cancel |
 | [E92](#e92--the-integral-rc-clock-gate-overwrites-useirc-rather-than-narrowing-it--a-latent-hazard-with-no-victim-among-the-scored-arms) | *Experiment*: what `--candidate-irc-gate-start-hour/-end-hour` actually does | — | done; **original premise withdrawn** | **The gate overwrites `useIRC` rather than narrowing it** (gate-set-IRC-off vs gate-set-IRC-on: 0 of 6,631 differing; gate vs no-gate: 47.9 mg/dL). **But its original claim — that this turned integral RC on where it was never requested — was FALSE: no arm passes both the gate and `--candidate-integral-rc`, so the gate flags ARE how C58's "integral RC 0–8 am" was delivered.** A latent hazard with no victim; all markings removed from C61/C62/C65/C66. The number it produced (+0.614 at ×1.00, **+0.327 at matched lows**, 80 replays) is the size of overnight integral RC, not of a confound, and bddp05 (+0.344 → −1.515) shows it is not a level shift. **The live finding is elsewhere: `qZ240 − iN8z` +0.33 [−0.06, +0.57] spans zero, so quiet slow RC alone is not established, and C62–C66 all sit on `qZ240`.** Four roles each stopped one level short — presence, hours, comparator, and finally how the arms were built |
@@ -8631,15 +8631,56 @@ adds the second reference arm, named apart as the naming rule requires: **as dep
   (stock Loop people, twiist, the 20). (b) From `one_setting` with `current="dep"`: the four lead arms' paired mean gain over
   as-deployed at their placed settings, own entries / stress mix / no entries, placement redone per resample, with the share
   of people gaining; the same rows against `pure` beside them.
-- **What to expect, written first.** Project's unchecked split puts replayed stock 2.9 TIR below the field for the 20 and the
-  16 integral-RC people's own-RC replay 2.26 above their stock replay with 0.26 more time below 70. If that holds, as-deployed
-  raises the reference by about 0.3 to 0.4 TIR in the weighted mean and raises its time below 70, so every arm's gain falls
-  by about that and every placement rises a little (a higher low-side bar). The weighted median may not move at all.
+- **Registered prediction (before the run):** the reference up about 0.3 to 0.4 TIR in the weighted mean with more time
+  below 70, every arm's gain down by about that, the weighted median possibly unmoved.
+- **Controls pass.** 72 of 72 replays ran. The three verbatim `pure` re-runs reproduce their stored stats exactly. The
+  seven people with integral RC and no factor reproduce the parked `prefix_irc` files in all three regimes (21 of 21); the
+  12 with both sit near and not on them, except bddp04, which equals its file to the step because its whole replay window
+  is temp-basal strategy (every decision cycle), where the application factor does not act. Stored `pure` TIR equals
+  review's `own3.csv` column for all 145, so these rows are on the same steps as its field column.
+- **Result (a): the reference itself.** Own entries, ×1.00, 145 weighted people, weighted mean of per-person differences
+  with a person bootstrap:
+
+  | Group | people | weight | stock − field | as deployed − field | as deployed − stock, TIR | t<70 | t<54 |
+  |---|---|---|---|---|---|---|---|
+  | All | 145 | 100 % | −0.91 [−1.32, −0.53] | −0.48 [−0.79, −0.18] | +0.43 [+0.22, +0.68] | +0.05 [+0.01, +0.09] | +0.02 [+0.00, +0.04] |
+  | Loop, integral RC and/or the factor | 20 | 16.9 % | −2.93 [−4.10, −1.92] | −0.40 [−0.88, +0.05] | +2.53 [+1.65, +3.76] | +0.28 [+0.10, +0.53] | +0.12 [+0.04, +0.25] |
+  | Loop, deployed = stock | 45 | 47.7 % | −0.18 [−0.73, +0.37] | same file | 0 | 0 | 0 |
+  | twiist | 80 | 35.4 % | −0.92 [−1.30, −0.51] | same file | 0 | 0 | 0 |
+
+  Weighted mean TIR: field 68.91, stock 68.00, as deployed 68.43; t<70 2.10 and 2.15; weighted median 68.00 and 68.51. All
+  20 gain TIR on their own configuration (+0.04 to +10.21) and 16 of them gain time below 70; the worst as-deployed gap
+  to the field is −3.99 (g04). With fewer entries the difference grows: half entries +0.59 TIR and +0.074 t<70 on the cohort
+  (+3.51 and +0.440 for the 20), no entries +0.82 and +0.082 (+4.85 and +0.485). **For the 20, replayed stock is a
+  counterfactual about 2.5 TIR below what they run; on their own configuration the replay sits 0.4 below the field with an
+  interval that touches zero.** What is left of the cohort's gap to the field is twiist, which this arm does not address.
+- **Result (b): the lead arms against each reference.** `one_setting`, guard bound to the named reference, mean of
+  per-person TIR gains at the placed setting, placement redone per resample. On the 143 people with a measured announce
+  share, since against as deployed the two people without one decide the binding group for B (the scorer refuses it on 145)
+  and move the needs rule's setting from −0.027 to −0.045:
+
+  | Arm | setting vs stock | own entries gain vs stock | setting vs as deployed | own entries gain vs as deployed | stress | no entries | gaining |
+  |---|---|---|---|---|---|---|---|
+  | gr2 + standard RC | ×1.0009 | +1.13 [+0.53, +1.43] | ×1.0109 | +0.95 [+0.27, +1.26] | +1.04 | +1.32 | 78 % |
+  | gr2 + slow RC B | ×0.9546 | +0.90 [+0.27, +1.33] | ×0.9729 | +0.95 [+0.24, +1.62] | +1.24 | +2.16 | 66 % |
+  | B + needs rule | −0.0565 | +1.24 [+0.37, +1.70] | −0.0447 | +1.10 [+0.32, +1.93] | +1.42 | +2.40 | 60 % |
+  | Loop Adaptive | 0.6231 | +1.55 [−0.28, +3.54] | 0.6400 | +1.36 [−0.61, +3.47] | +1.44 | +2.24 | 57 % |
+
+  On all 145: gr2 + standard RC +1.17 against stock and +0.96 [+0.48, +1.32] against as deployed (×1.0023 and ×1.0111).
+- **How to read (b).** The prediction was right about the reference and wrong about the arms. The as-deployed reference has
+  more TIR and also more time below 70, so the guard is looser and every arm is placed at more insulin (all four settings
+  rise), which wins back part of the higher bar: standard RC loses about 0.2, B is level, the needs rule and Loop Adaptive
+  move by less than the two unfilled people move them. The allowance exists because integral RC and the factor cost the 20
+  people +0.28 time below 70, so "gain over as deployed" is measured at a higher low-side level (cohort t<70 2.15 against
+  2.10) than "gain over stock". The two are reported side by side; stock remains the reference for ranking candidates.
 - **Limits.** Deployed RC is the window majority; a person who changed RC mode inside the window is replayed on one mode.
   The `prefix_irc` commands and this arm differ in pin for the 19 (`f5bd59d5` there, `f3231a65` here), recorded as
   identical with the intervening flags off. Twiist's deployed controller is represented by stock Loop on temp basal, as in
   `pure`; the residual against the field for that group is not addressed here.
-- **Where.** `runs/2026-12-25-asdeployed/` (`mk.py`, `people.csv`, `jobs/commands.tsv`).
+  Replayed glucose has no floor in these replays; removing episodes that go below 20 mg/dL moves placed gains on this
+  bed by about 0.1 (`runs/2026-12-25-samerule/floor_place.py`), in both references alike, and is not applied here.
+- **Where.** `runs/2026-12-25-asdeployed/` (`mk.py`, `people.csv` with each person's pin, `jobs/commands.tsv`, `score.py`,
+  `score.log`, `score143.log`, `own_entries_rows.csv`).
 
 ## E103 · Correction, 2026-12-24: Loop Adaptive's generator figures (E84, E77) with the Loop arms on standard RC
 
