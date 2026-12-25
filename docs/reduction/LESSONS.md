@@ -2032,3 +2032,33 @@ sibling directory leaves every downstream script reading the old files without a
      applies to a margin as much as to a comparison: put the unit in the phrase, every time.
    - **Check.** Before calling a case unmeasured and proposing an arm for it, list the arms that already exist at that
      gain for the neighboring cases: the grid for one regime may reach further than the grid for the one being asked about.
+
+59f. **The published placement's guard has no margin by construction, and that is structural, not a sampling artifact
+    (2026-12-25, project's question).** The one setting is chosen as the largest g satisfying the guard on the same donors
+    whose outcomes are then reported, so it is selected in sample. What that costs splits in two, and only one half matters.
+   - **The gain owes no correction** (`insample.py`): placing on a random half of the donors and reading the central median
+     TIR gain on the other half, 400 splits, gives **+4.43 held out against +4.44 in sample, optimism +0.004 TIR**. One
+     scalar fitted against a bed-level constraint over a thousand donors barely overfits.
+   - **The guard does not transfer.** At g 0.836 the binding regime has exactly zero margin: no entries, weighted t<70
+     1.4418 against current Loop's 1.4418 (own entries +0.52, half +0.17). So it holds on a fresh sample about half the
+     time, and that rate is a property of sitting on the constraint rather than of the test (`sens.py`): 51.2 / 46.8 / 48.2
+     / 51.5 % at 10 / 25 / 50 / 75 % held out, 47.0 % in full-bed-size bootstraps, 45.2 % stratified on announce group,
+     50.7 % with every donor counted equally. The margin's spread narrows sixfold from n 102 to n 768 while the pass rate
+     does not move. For contrast, g 0.78 holds in 98.8 % of the same halves and g 0.80 in 93.8 %, so a placement that
+     transfers costs about 0.4 to 0.6 TIR of the headline (+3.98 and +4.18 against +4.62).
+   - **It is not a property of this candidate.** Any "largest dial satisfying the guard" figure reported without a margin
+     has it, reference-arm dials included. Sent to the ledger's owner in that form so it does not read as a fault of the
+     candidate; project put it in GOALS M2 on main (PeteSchwamb/LoopEval@a85c2281).
+   - **Check.** For any figure reported at a maximum-subject-to-a-constraint placement, print the binding constraint's
+     margin at that placement. If it is zero, say that the guard holds at the boundary on this sample and give the
+     placement that holds out of sample beside it; a guard with no margin is not a guard that passes.
+
+59g. **The stress case split by glucose level (project, 2026-12-25; `stress_split.py`).** Stress mix as E78, each person's
+    own current Loop in their own regime, g 0.837, 1,025 donors. Pooled by prior 14-day mean: **−1.21 [−2.04, −0.39] /
+    −0.48 [−1.13, +0.30] / +2.85 / +8.75**, whole case +4.61, t<70 2.28 → 1.84, t<54 0.459 → 0.375, 4 donors newly over
+    4 %. Kept separate rather than netted, which is this thread's whole lesson, **the TIR loss below 140 lives in the
+    people who do enter their meals**: own meals (n 610) −0.84 [−1.57, −0.05] and −1.32 [−1.96, −0.72] in the two low bins;
+    enters half (166) −0.82 (n 7) and −0.63 [−1.74, +0.60]; enters nothing (249) −5.65 [−13.04, +0.77] (n 16) and **+3.06**.
+    Every announce group holds its own t<70 against its own current Loop here (1.48 → 1.45, 1.61 → 1.60, 2.97 → 2.15), so
+    unlike the per-regime allowances of 59d this case does not pass by netting. Read only the own-meals rows as carrying
+    the finding: the other groups' low bins hold 16, 7, 7 and 33 donors.
