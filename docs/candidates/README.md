@@ -8762,10 +8762,12 @@ Levels, for scale only: `B` ×1.00 TIR 77.37, t<70 2.36, t<54 0.77 with own entr
     donors); the advantage in lows is largest in the two lower bins (54 donors), where the dial is expensive.
   - **No entries: integral RC is the dial step, with as many lows or more.** TIR and t<70 by bin are both close to the
     10 % step's; in three of four bins integral RC has the higher t<70.
-- **A limit on every generator level and possibly on these differences (ice LESSONS 363, one training, one seed):**
-  the generated person's glucose is compressed toward the middle of the population. People who run high in the field
-  come out about 7 mg/dL lower and 5.7 TIR points better than their field window; people who run low have the right
-  mean and 1.5 points more t<70. Both arms share it, so it does not bias a difference by itself; whether a person who
+- **A limit on every generator level and possibly on these differences (ice LESSONS 363; pooled over 5 trainings × 3
+  seeds, 251 people binned on their prior 28-day field mean; `runs/2026-12-24-ice-descent/score15.log`, not yet
+  re-derived by a second party):** the generated person's glucose is compressed toward the middle of the population.
+  The highest-running quarter comes out 8.6 mg/dL lower and 6.4 TIR points better than their field window (per
+  training −6.2 to −10.2 and +6.1 to +6.7); the lowest-running quarter has the right mean (−0.9) with 1.8 points more
+  t<70 and 2.5 points less TIR. Both arms share it, so it does not bias a difference by itself; whether a person who
   really ran higher, with more disturbance, would gain more or less from the same change is not measured, and 112 of
   these 166 donors are in the two bins it flatters.
 - **Registered follow-up, before it runs (C83b):** the same `B` and `BI` arms, own entries, ×0.90 / ×1.00 / ×1.10,
