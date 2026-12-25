@@ -9058,3 +9058,41 @@ columns is unchecked, and the prior-28-day and night targets were not checked). 
 
 Check I skipped: before calling a miss a trait of the person, correlate it between the person's two windows. The
 column was in the table.
+
+### 371. The miss that both trainings share is the window: between a person's two windows the generator moves glucose with their settings, and the field moves with their insulin need
+
+After review showed the shared miss of 370 does not repeat for the person. Stored runs only
+(`runs/2026-12-25-ice-trainings/`: `twin.log`, `thalf.py`, `tsett.log`); nobody has re-derived it. The 55 people
+with two scored windows, a median of 37 days apart (15 to 89), later window minus earlier.
+
+- **The size of the change is right and its direction is not.** Mean glucose, SD of the difference between the two
+  windows: field 14.5 mg/dL; one generated run per window 14.3 and 14.5 (trainings 0, 1). But the generated
+  difference is 11.2 and 11.9 of fixed, seed-independent shift plus seed noise (6.3 per run), the two trainings
+  agree on the shift (r +0.86), and it correlates +0.33 and +0.34 with what the field did.
+- **What the fixed shift is.** Regressed on the change in the person's settings between the windows (log basal, log
+  ISF, log carb ratio, target): generated R2 0.70 and 0.55 (+10% basal moves glucose -3.4 and -2.7 mg/dL, +10% carb
+  ratio +2.4 and +2.7); field R2 0.26 (-1.5 and -0.5). The field coefficients are not causal: people edit settings
+  because their need moved.
+- **What moved in the field.** IOB changed between the windows with an SD of 16% and mean ICE with it (r +0.98);
+  more insulin went with HIGHER glucose (r +0.35). In the generator IOB changed by 9%, generated ICE followed
+  about half of the field's ICE change (SD 6.7 against 12.7 mg/dL/h, r +0.67), and more insulin went with LOWER
+  glucose (r -0.56). The generated person has nearly the same need in both windows and answers the new settings;
+  the real person's need drifted and the settings followed it part of the way.
+- **A hypothesis this removed, with its bar written in the script first:** that the band is too narrow because the
+  production runs carry no slow state. Inside a window (251 windows with enough complete days) the generated
+  difference between days 1-6 and days 8-13 has an SD 1.29 [1.02, 1.54] and 1.07 [0.95, 1.20] times the field's,
+  and the SD of daily means is 16.0 against 14.5. Bar was below 0.85 for "missing"; it is not missing at the scale
+  of a week. The day-scale excess of 247 is still there.
+
+**Reading, with its limits.** 55 pairs, all of them people who edited settings twice, so their drift in need is
+likely larger than a random person's. For coverage it says: within a window the seeds are wide enough; across a
+month the real person's need moves by an amount the generator's person does not, and the seeds do not stand in for
+it. Residual field change after its settings fit is 12.5 mg/dL between windows (8.8 per window) against 6.3 of
+seed SD. The same thing is the change bar's problem seen from the other side: a settings edit in the field arrives
+together with the change in need that prompted it (197, 144).
+
+**Not done, and what would test it:** a need level per window, drawn (to widen the band honestly) or enrolled (to
+aim it), is the model change this points at. 370 already says a linear shift toward the window's own field ICE
+buys at most 13.7 -> 12.3 in sample, and 144 that enrolling the level on the pre window fixed level and added
+lows; so the cheap versions have been priced and are small. No run until there is a version with a predicted gain
+worth one.
