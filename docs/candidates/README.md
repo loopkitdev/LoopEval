@@ -9215,6 +9215,20 @@ reading (a TIR gain paid for in t<70) stands; its placement is now extrapolated 
 - No flagged command file keeps a name a builder would reach for: m1rep's are in `prefix_irc/jobs/`, the three runs'
   in `prefix_irc_jobs/`, and `2026-12-12-c56` carries a `README_SUPERSEDED.md`.
 - The generator side of the same defect (gen.py carries a donor's deployed RC into every arm) is C83's second leg.
+- **Two more inputs a stored arm does not record, noted 2026-12-25 (no published pair is mixed on either):**
+  - *The half-entries thinning rule changed in `9b628587` (2026-12-14).* Before it a dropped meal took any manual bolus
+    inside its window; from it a bolus goes only if its own nearest meal is dropped, so a thinned arm keeps more of the
+    person's boluses. Every stored half-entry arm behind the published stress rows (E78 broad, pin f5bd59d5; rep_v33
+    m1rep f5bd59d5 and its ircfix re-runs f3231a65) is on the earlier rule. C75, C54c, C82 and C83 ran on engines that
+    contain the commit and carry their own reference arm. **No half-entry arm from an engine at or after `9b628587`
+    may be paired with a stored one**: current Loop at ×1.00 with half entries differs between C75's job and E78's by
+    +0.24 to +0.34 unweighted mean TIR (1,055 donors, largest donor 12.8).
+    *Check:* `git merge-base --is-ancestor 9b628587 <pin>` on both sides of any half-entry pair.
+  - *The broad pools' `low_response_trigger.json` were refit in place on 2026-12-14 16:32Z* (earlier content kept as
+    `low_response_trigger_v35.json`). E78 and everything rescored from it is on the earlier files; C75 and C54c on
+    the refit ones, each with its own reference. Effect on current Loop ×1.00, donors whose file changed (295) minus
+    donors whose file did not (441): −0.002 TIR / +0.002 t<70 with own entries, −0.005 / +0.005 with no entries;
+    largest donor 1.0 TIR. It matters for one person's identity check, not for a bed headline.
 
 ## E91 · Does C61 survive TIDEPOOL-304's exact slow RC?
 > **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
