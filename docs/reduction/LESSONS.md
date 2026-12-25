@@ -1994,3 +1994,18 @@ sibling directory leaves every downstream script reading the old files without a
    - **Check.** When a per-person allowance is solved against a bar derived from that person's own record, the allowance
      inherits the bar's correlations: re-solve against a bar that is identical for everyone before reading any correlation
      between the allowance and a personal trait as a property of the rule under test.
+
+59d. **What the one setting is really buying, at project's challenge (2026-12-25).** Each regime's allowance under the
+    identical rule (weighted t<70 no worse than that regime's own current Loop, at most 5 % of weight newly over 4 %, same
+    bed, same weights, no per-person cap — printed clause by clause in `regime.py`): **own entries 1.170, half the entries
+    0.953, no entries 0.836**. So the one setting is the no-entry regime's limit, and the people who lose TIR under it are
+    not the ones holding it down. Dosing each announce group at its own regime's allowance passes the stress mix: weighted
+    t<70 2.177 against current Loop's 2.279, newly over 4 % 1.7 % of weight, median TIR 72.91 against 65.93 (+6.98).
+   - **But the failure mode is not measured.** A person set at 1.170 because they enter their meals, on a day they enter
+     nothing, is off the grid: the no-entry arms stop at g 0.90, where that regime's guard already fails by a little
+     (weighted t<70 1.539 against current Loop's 1.442). On a straight line from the grid's top slope (1.53 points of t<70
+     per 1.0 of gain) 1.170 would land near 1.95, about a third more lows than their current Loop — an extrapolation, not a
+     measurement. So the no-entry binding prices a real risk rather than being fleet timidity, and the arm worth running is
+     the no-entry regime at g 1.00–1.20 (about 1,025 donors times three gains), not the withdrawn `m_i` arm of 59c.
+   - **Check.** Before calling a shared setting too conservative for a subgroup, name the case that sets it and ask what
+     the subgroup's own setting does in that case; if the arms do not cover it, say it is unmeasured and run them.
