@@ -1942,3 +1942,28 @@ sibling directory leaves every downstream script reading the old files without a
      separately; if they show the same effect, X is not the mechanism. Here it was the donors whose basal and ISF
      schedules are flat over the clock. And before explaining a per-person effect at one shared setting, place each
      person on their own dial first: the effect here was the placement, and it disappeared.
+
+59b. **The same day, at project's challenge: the placement was solved in sample, and what holds the one setting down is the
+    no-entry regime (2026-12-25).**
+   - **In sample.** 59's per-donor gain is solved using the scored window's own t<70, as both the bar and the solution, so
+     +0.06 / +0.33 is a ceiling, not a deployable result. Project asked for this before I offered it.
+   - **Out of sample it survives, weakly.** A ridge on prior-window features only (prior mean, TIR, t<70, t<54, CV, TDD,
+     background rate, set point), scored on held-out fifths, gives the groups below 140 **+0.09 / −0.04** and still passes
+     the bed guard (weighted t<70 2.12 against current Loop's 2.48, 0.9 % newly over 4 %). It correlates only r 0.434 with
+     the solved gain (0.213 below 140).
+   - **Most of that is more insulin, not per-person targeting.** The fitted rule's weighted mean gain is 0.924 against the
+     deployed 0.740. Against a **uniform 0.924 for everyone** it is worth +0.54 / +0.42 / +0.04 / −1.19 by bin and −0.42 on
+     the bed median: a redistribution toward people who run low, paid for by the top group. What the control does settle is
+     that one higher gain for everyone does not fix them: at a uniform 0.924 they are still −0.45 / −0.46.
+   - **What actually binds the one setting.** Largest g each regime allows on its own under the shared rule: own entries
+     **1.170**, half 0.953, no entries **0.836**. So 0.837 is the no-entry regime's limit, and on own entries alone the same
+     guard allows 1.170, where the two groups below 140 read +0.42 / +1.45. The fleet buys the no-entry case's safety margin
+     with the TIR of people who run low and do enter their meals.
+   - **My own error, caught by the control.** I wrote one rule as "0.837 times m_i" on top of the grid, applying the
+     per-person factor twice: the arms are labelled by g and the scale inside arm g is already `clip(g*m_i, 0.5, 1.6)`, so a
+     uniform g of 0.837 on the grid **is** the deployed rule. It was in no published text. The check that caught it is now
+     the control in `bind.py`: a uniform 0.837 reproduces the published split to the digit.
+   - **Check.** Before reading a per-person placement as a result, name which window its bar and its solution are measured
+     in; and put a uniform change of the same average size beside it, because a per-person rule whose average moved is a
+     dial until proven otherwise. When a shared setting looks wrong for a subgroup, compute what each regime allows on its
+     own: the binding one may hold no members of that subgroup.
