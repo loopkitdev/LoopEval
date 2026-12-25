@@ -9096,3 +9096,13 @@ aim it), is the model change this points at. 370 already says a linear shift tow
 buys at most 13.7 -> 12.3 in sample, and 144 that enrolling the level on the pre window fixed level and added
 lows; so the cheap versions have been priced and are small. No run until there is a version with a predicted gain
 worth one.
+
+**Review on 371** (`runs/2026-12-25-review-ice-trainings/own371.txt`, own code on the per-seed table, 55 people).
+Re-derived: the SDs (field 14.5; one run each 14.0 / 14.3; 15-seed means 11.2 / 11.9) and r +0.86 between the two
+trainings' changes. **The solid result is the opposite sign on insulin:** IOB change against glucose change, in
+units, field +0.36 [-0.00, +0.59], generator -0.61 [-0.79, -0.29] and -0.67 [-0.84, -0.36]. **The correlation with
+the field's change is weak:** +0.33 [-0.05, +0.64] and +0.34 [+0.05, +0.64]; read it as "about a third, possibly
+none", not to two digits. Not re-derived: the settings regression and the halves test. For the regression (four
+terms, 55 rows) the share that survives leaving each person out is 0.65 and 0.47 for the generator and 0.10 for the
+field (`tsett_loo.log`), against the 0.70, 0.55 and 0.26 printed above. Every pair has a settings edit between its
+windows by construction, so this measures the generator's settings-driven change where settings changes are largest.
