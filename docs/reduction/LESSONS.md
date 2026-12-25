@@ -2094,3 +2094,18 @@ sibling directory leaves every downstream script reading the old files without a
    - **Check.** Before saying an effect "lives in" a subgroup, print that subgroup's share of the weight beside its share
      of the effect, and the difference between subgroups with its interval. Before saying a guard holds without netting,
      name the axis, and check the other axis.
+
+60. **A replay that does not reproduce a stored trace: check every file the engine reads by name before blaming the host
+    (2026-12-25, caught by project).** The identity check for the hour-of-day shape binary matched stored E78 traces bit
+    for bit on 3 of 6 donors and differed on 3 (up to 18.0 mg/dL per step on x314, outcome statistics within 0.1 TIR). I
+    reported it as a Mac-against-simbox difference, twice, with a rising size. It was neither host nor patch: the engine
+    reads `low_response_trigger.json` from the data dir by name, the command line does not carry it, and the broad pools'
+    copies were rewritten on 2026-12-14, three days after the stored run (the earlier content kept as
+    `low_response_trigger_v35.json`). x314 replayed against the earlier file is bit-identical to the stored trace. Of the
+    1,066 donors, 305 have a changed file (project's count), so the stored E78 table is on the earlier body for those and
+    nothing fresh sits beside it unqualified.
+   - **Check.** Before a fresh replay is compared with a stored one, list the data dir's files newer than the stored
+     run: `find <data-dir> -newer <stored trace> -type f`. Passing value: no output. Failing value here:
+     `low_response_trigger.json`, dated Dec 14 against a Dec 11 trace. I looked at four file dates in a sorted listing and
+     read "unchanged"; the one that had changed was not among the four printed.
+   - **And** run every compared arm fresh in one job, the flat arm included, which is what protected this experiment.
