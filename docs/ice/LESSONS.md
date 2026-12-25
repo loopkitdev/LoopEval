@@ -8882,3 +8882,28 @@ against 152. The difference is in when: generated ICE dips at 60 min (90 against
 matched IOB, with its bar written first.
 
 Check for this kind of claim: before saying an excess is "in the spread", print the SD on both sides. It was one line.
+
+### 368. Coverage per training is 50-59% for t<70, and two trainings of one recipe disagree about a person's level as much as either disagrees with the field (sent to review; not re-derived)
+
+15 seeds each of trainings 0 and 1, production recipe, 340 windows / 267 people (`runs/2026-12-24-ice-descent/
+score811.py`, jobs 810 + 811, tree ice-349c). 10-90 band by plotting positions (364). Share of windows, %:
+
+| | training | field inside / below / above | held-out seed, same training | seeds of the other training | band width |
+|---|---|---|---|---|---|
+| t<70 | 0 | 59 / 33 / 8 | 82 | 63 | 3.35 |
+| t<70 | 1 | 50 / 37 / 13 | 82 | 57 | 2.95 |
+| t<54 | 0 / 1 | 56 / 42 / 2, 58 / 38 / 4 | 84 | 74, 69 | 1.72, 1.50 |
+| TIR | 0 / 1 | 54 / 26 / 19, 47 / 29 / 24 | 81, 82 | 64, 60 | 10.5, 9.6 |
+| mean | 0 / 1 | 56 / 11 / 32, 46 / 19 / 35 | 82 | 53, 46 | 16.0, 14.5 |
+
+- The held-out-seed column is the known answer: 81-84 where 80 is expected, so the scorer could have returned
+  otherwise and did not.
+- The band of five trainings x three seeds on the same windows gave 63% for t<70 (job 810) and the older 310-window
+  scorecard 69% (364). Both were generous for the reason review gave: pooling trainings widens the band.
+- **The cross-training column.** For exchangeable runs it is the same statistic as the held-out-seed column and should
+  read about 80. It reads 57-63 for t<70 and 46-53 for mean. A given person is a different person in each training,
+  by about as much as the generated person differs from the real one. Consequences if it survives review: a result on
+  one training carries a per-person level error the seeds do not show; the pooled band's width was mostly this; and
+  the milestone's band needs a stated choice between one training and the pool, which is a bar-anchor question.
+
+`docs/ice/TARGETS.md` is unchanged until review has its own number.
