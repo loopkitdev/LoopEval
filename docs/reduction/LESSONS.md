@@ -1913,3 +1913,32 @@ sibling directory leaves every downstream script reading the old files without a
    - **Check.** Beside any cohort figure "at equal t<70", print t<70 and t<54 as levels under both arms for groups cut
      on a pre-window variable; a cohort at equal lows whose groups move in opposite directions is netting. Bin only
      on a variable measured before the window.
+
+59. **The TIR loss below 140 is the single gain, not the loss of hourly schedules (2026-12-25, Pete's question).**
+   - **Question.** Pete asked whether people whose glucose runs below 140 lose TIR under Loop Adaptive because they
+     lose the hour-by-hour basal / ISF / target schedules a tightly controlled person fits to their own day.
+   - **Answer: no, on three tests** (`runs/2026-12-25-adaptive-why-tight/`, same E78 broad bed and one setting
+     g 0.837 as lesson 58, 418 donors below 140; schedules read per donor from their own export's `therapy.json`
+     over the scored window, clock hour local). (a) Split in thirds of basal CV over the clock the TIR change is
+     −0.47 / −1.53 / −1.19: the third whose basal is essentially flat, with no hourly structure to lose, loses too;
+     thirds of ISF CV −1.26 / −0.31 / −1.62. No schedule variable reaches |rho| 0.1 against the per-donor change.
+     (b) By local hour those donors **gain** TIR overnight (00–08, +0.2 to +1.1) and lose it in the afternoon and
+     evening (13–23, −1.6 to −3.1), while their own basal profile is nearly flat (0.91 to 1.06 of its daily mean).
+     (c) Per donor the rank correlation between the hourly TIR change and how far their own basal sits from its
+     daily mean is +0.045 [+0.017, +0.073] — the wrong sign for the hypothesis.
+   - **What it is.** The one setting puts low-running people below their own low budget. Solving each donor's own
+     grid for the gain at which their t<70 is capped at 4 % and never worse than current Loop, the two groups below
+     140 go from −0.89 / −1.20 TIR to **+0.06 / +0.33**, still with t<70 5.87 → 3.16 and 3.39 → 2.67 and t<54 nearly
+     halved; those gains are 1.04 and 1.01 against the one setting's 0.837, and 572 of 1,025 donors (48 % of weight)
+     want more insulin than the one setting gives. The loss is an upward shift of mean glucose (+12.9 mg/dL below
+     125, time above 180 +3.9), not new instability.
+   - **What is left over.** At their own budget the lowest group's mean still sits 10 mg/dL above current Loop's and
+     8.6 above Loop Adaptive's own set point, so the aim point is not what pins them: the controller runs out of low
+     budget before reaching it. And the per-person scale's low-side term is pointed the wrong way across the bed —
+     `m_i` cuts insulin as prior t<70 rises, while prior t<70 correlates +0.411 with the gain the person's own low
+     budget allows, because Loop Adaptive removes those lows; within the below-140 donors alone the term is
+     uninformative rather than inverted (+0.158, and m_i −0.105).
+   - **Check.** For "the mechanism is the loss of X", find the members who have no X to lose and measure them
+     separately; if they show the same effect, X is not the mechanism. Here it was the donors whose basal and ISF
+     schedules are flat over the clock. And before explaining a per-person effect at one shared setting, place each
+     person on their own dial first: the effect here was the placement, and it disappeared.
