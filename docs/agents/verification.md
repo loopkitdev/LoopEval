@@ -1535,9 +1535,12 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   130 mg/dL, where no response to a low is expected, the same detector gives **+0.262: a difference of
   differences of +0.030 [−0.007, +0.067]** on 466 people, and its bar is met in 0.75 of such daytime falls and
   in 0.65 of daytime windows with no fall at all. **The check:** run the detector at an event where the
-  behavior cannot occur, split by the same covariate, and report the difference of differences with its
-  interval. A detector that fires in most windows with no event has no rate to compare. The control clears or
-  fails only the detector and event it was run on: a finding from another detector needs its own.
+  behavior is not expected, split by the same covariate, and report the difference of differences with its
+  interval. The detector's raw rate is not the behavior's rate; only its excess over the control event is
+  (here +0.132 by day and +0.102 by night). "Not expected" is as far as such a control goes: this detector
+  also counts a carb entry, which occurs at 130 for other reasons, so the control does not show the behavior
+  cannot occur there. And it clears or fails only the detector and event it was run on: a finding from
+  another detector needs its own.
 - **A worst-case statistic inherits every selection applied to the population it maxes over, while reading as
   the statistic immune to selection** (simulator, 2026-12-19, LESSONS 35). Reporting the max rather than the mean
   protects against an unrepresentative *average*; it does nothing about an unrepresentative *membership*, and the
