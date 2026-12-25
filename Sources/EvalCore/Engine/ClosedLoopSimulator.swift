@@ -122,7 +122,16 @@ public struct ClosedLoopSimResult: Codable, Sendable {
     /// `BodyTreatment.mgdl`. The claim this field was published with -- "records every treatment the
     /// body started", so a refit can be checked against what the body did -- is **true of the mass and
     /// false of the count**. Under the default body one approach yields a run of fractional entries.
+    ///
+    /// **And they are the REPLAYED side only.** The default body applies replayed-side mass minus
+    /// recorded-side mass; this list is the first term. It is not what the body added to glucose: at
+    /// identity it is thousands of mg/dL a month while the net is zero. Net = this minus
+    /// `bodyTreatmentsRecorded`, entry for entry in time. Found 2026-12-25 by review from the glucose.
     public var bodyTreatments: [BodyTreatment] = []
+    /// The recorded-side mass the body subtracted (mg/dL per entry, same convention as
+    /// `bodyTreatments`). Summed `bodyTreatments` minus summed `bodyTreatmentsRecorded` over a window
+    /// is the response the body applied there. Empty without a counterfactual body.
+    public var bodyTreatmentsRecorded: [BodyTreatment] = []
 
     public struct BodyTreatment: Codable, Sendable {
         public let t: Date
@@ -2181,7 +2190,8 @@ extension EvaluationEngine {
             intervalEnd: interval.end,
             counterfactualDoses: counterfactualDoses,
             bodyISF: counterfactualMode && externalPlant == nil ? bodyISFInfo : nil,
-            bodyTreatments: (lrState?.started ?? []).map { .init(t: $0.t, mgdl: $0.mgdl) }
+            bodyTreatments: (lrState?.started ?? []).map { .init(t: $0.t, mgdl: $0.mgdl) },
+            bodyTreatmentsRecorded: (lrState?.removed ?? []).map { .init(t: $0.t, mgdl: $0.mgdl) }
         )
     }
 

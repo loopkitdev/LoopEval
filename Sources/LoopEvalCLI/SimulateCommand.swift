@@ -1195,7 +1195,8 @@ struct SimulateCommand: AsyncParsableCommand {
                 ? BodyResponseInfo(lowResponse: bodyLowResponse, glucoseEffectiveness: resolvedGE, counterRegOnset: effectiveCounterRegOnset,
                                    insulinGlucoseScaleCap: resolvedScaleCap, insulinGlucoseScalePower: resolvedScalePower)
                 : nil,
-            localClock: clockInfo
+            localClock: clockInfo,
+            inputs: Self.inputsInfo(dataDir: dataDir)
         )
         printStderr("Closed-loop trace → \(traceOut)\n")
     }
@@ -1249,6 +1250,66 @@ struct SimulateCommand: AsyncParsableCommand {
         let source: String
         let offsetsMinutes: [Int]
         let perInterval: Bool
+    }
+
+    /// WHICH inputs, machine and binary produced this trace, by content. Two arms of one comparison
+    /// must agree on every entry here except the files the comparison is about; a scorer can check
+    /// that without knowing how the arms were launched.
+    ///
+    /// Exists because the engine reads several inputs BY NAME with nothing in the trace to say which
+    /// content it got: `low_response_trigger.json` was refit in place in four pools on 2026-12-14 and
+    /// runs before and after are indistinguishable in their output, and a pool was re-exported under
+    /// an unchanged path between a stored table and its re-run (TIDEPOOL-364, simulator LESSONS 3).
+    /// The export manifest cannot stand in: files written into the export after the ETL (the trigger
+    /// file, back-filled outage files) are not in it.
+    ///
+    /// `dataDirFiles`: sha256 of every regular file directly in --data-dir, keyed by file name
+    /// (symlinks followed, so a shadow directory of links reads as the files it points to).
+    /// `argFiles`: sha256 of every other existing file named on the command line (bare or `@path`),
+    /// keyed by the path as given; output flags are skipped. `host` and `binarySha256` say where and
+    /// with what it ran.
+    struct InputsInfo: Codable {
+        let dataDirFiles: [String: String]
+        let argFiles: [String: String]
+        let host: String
+        let binarySha256: String?
+    }
+
+    static func inputsInfo(dataDir: String?) -> InputsInfo {
+        let fm = FileManager.default
+        func sha(_ path: String) -> String? {
+            var isDir: ObjCBool = false
+            guard fm.fileExists(atPath: path, isDirectory: &isDir), !isDir.boolValue,
+                  let bytes = try? Data(contentsOf: URL(fileURLWithPath: path)) else { return nil }
+            return Sha256.hex(bytes)
+        }
+        var inDir: [String: String] = [:]
+        var dirPrefix: String? = nil
+        if let dataDir {
+            let dir = URL(fileURLWithPath: dataDir).standardizedFileURL.path
+            dirPrefix = dir.hasSuffix("/") ? dir : dir + "/"
+            for name in (try? fm.contentsOfDirectory(atPath: dir)) ?? [] {
+                if let h = sha(dir + "/" + name) { inDir[name] = h }
+            }
+        }
+        var args: [String: String] = [:]
+        let argv = Array(CommandLine.arguments.dropFirst())
+        for (i, raw) in argv.enumerated() where !raw.hasPrefix("--") {
+            // Outputs are not inputs: a trace or dump left by an earlier run would otherwise be hashed.
+            // Matched on whole hyphen-separated words: a substring test for "out" also matched
+            // `--outages-csv` and left the one file every bed passes by flag unhashed (2026-12-25; the
+            // check that caught it was reading `argFiles` on a run known to pass that flag: it was empty).
+            if i > 0, argv[i - 1].hasPrefix("--"),
+               !Set(argv[i - 1].lowercased().split(separator: "-").map(String.init)).isDisjoint(with: ["out", "dump", "export"]) { continue }
+            let path = raw.hasPrefix("@") ? String(raw.dropFirst()) : raw
+            guard path.contains("/") || path.contains(".") else { continue }
+            let std = URL(fileURLWithPath: path).standardizedFileURL.path
+            if let pre = dirPrefix, std.hasPrefix(pre), !std.dropFirst(pre.count).contains("/") { continue }   // already in dataDirFiles
+            if let h = sha(path) { args[path] = h }
+        }
+        let exe = Bundle.main.executablePath ?? CommandLine.arguments.first
+        return InputsInfo(dataDirFiles: inDir, argFiles: args, host: ProcessInfo.processInfo.hostName,
+                          binarySha256: exe.flatMap { sha($0) })
     }
 
     /// What the counterfactual body's response to glucose was: "trigger:person" / "trigger:population" (default),
@@ -1611,7 +1672,8 @@ struct SimulateCommand: AsyncParsableCommand {
         provenanceWarnings: [String] = [],
         cfIdentity: Bool = false,
         bodyResponse: BodyResponseInfo? = nil,
-        localClock: LocalClockInfo? = nil
+        localClock: LocalClockInfo? = nil,
+        inputs: InputsInfo? = nil
     ) throws {
         let mgdlUnit = LoopUnit.milligramsPerDeciliter
         let formatter = ISO8601DateFormatter()
@@ -1706,8 +1768,12 @@ struct SimulateCommand: AsyncParsableCommand {
             /// Before this (2026-12-20) the events reached only stderr behind LOW_RESPONSE_DUMP, so
             /// every bed had to know to keep them and adaptive's 12,090 arms did not.
             let bodyTreatments: [ClosedLoopSimResult.BodyTreatment]
+            /// The recorded-side mass the body subtracted. `bodyTreatments` is the replayed side only;
+            /// what reached glucose is the difference of the two (2026-12-25).
+            let bodyTreatmentsRecorded: [ClosedLoopSimResult.BodyTreatment]
             let bodyResponse: BodyResponseInfo?  // low response / GE / counter-reg that ran (nil: no ICE-replay body)
             let localClock: LocalClockInfo?      // the clock every per-local-hour feature read
+            let inputs: InputsInfo?              // content hashes of every by-name input, the host and the binary
         }
 
         let preds = simResult.steps.map {
@@ -1882,8 +1948,10 @@ struct SimulateCommand: AsyncParsableCommand {
             provenanceWarnings: provenanceWarnings,
             bodyISF: simResult.bodyISF,
             bodyTreatments: simResult.bodyTreatments,
+            bodyTreatmentsRecorded: simResult.bodyTreatmentsRecorded,
             bodyResponse: bodyResponse,
-            localClock: localClock
+            localClock: localClock,
+            inputs: inputs
         )
 
         let encoder = JSONEncoder()
