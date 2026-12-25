@@ -8744,13 +8744,23 @@ Simulated: 70.8%. The generator scored against itself (each run against the othe
 70.2%. **So the published 61% was 9 points short of what any generator could score, not 19.**
 
 Plotting positions p(n+1) (`method="weibull"`) put the band at 1.6 and 14.4 and give a perfect generator 81.5% at 15
-runs. Two checks that it is the right estimator and not merely a more generous one:
+runs (review, own code: normal 70.9 / 81.6, lognormal 70.7 / 81.4, so near enough distribution-free). The generator
+scores 81-86% against itself with it on every row. **That is the whole support for the 80% bar keeping its anchor:
+if the generator is perfect, the field value and the 15 runs are exchangeable draws for that window, and the rank
+argument gives about 81.5% with no empirical anchor needed.**
 
-- **It could have failed on real data and did not.** Each person's record cut into consecutive 13-day windows (474
-  people, 4,352 windows, people with at least 6): a window falls inside the band of the person's *other* windows
-  80% of the time for t<70, 79% for TIR, 81% for median glucose. So 80% is what a real person scores against
-  themselves, and the bar keeps its anchor.
-- **The generator scores 81-86% against itself** with it, on every row.
+**Corrected the same day, by review: the second support I gave could not have failed.** I cut each person's record
+into consecutive 13-day windows (474 people, 4,352 windows), scored each window against the band of the person's
+other windows, got 80% and wrote that it "could have failed on real data and did not". Leave-one-out coverage against
+a band of the same person's other values is fixed by rank and the number of windows; the data do not enter. Review
+replaced the values with independent noise, with a straight-line trend 0, 1, 2, ... and with ranks, and got 79.0%
+each time against 79.5% for the real t<70. A trend is the least exchangeable series there is and it scores the same.
+**The check to run on any check: feed it an input for which the claim is false and see that the number moves.** I
+ran the positive case twice and never the negative one. Review's version that can fail (band from a person's first k
+windows, later windows scored, against the same people shuffled in time): k=5, 63.1% against 67.3%, difference -4.2
+[-6.9, -1.4]; k=7, 71.8% against 75.8%, -3.9 [-6.9, -1.0]. Real windows drift, so a band built from one period
+under-covers later ones by about 4 points. The generated runs are of the same window the field value comes from, so
+this does not move the ceiling here; it would for a generator conditioned on a different period.
 
 The 2026-12-04 scorecard (mu, `scorecard_mu.csv`, 310 windows with 15 runs), field inside / below / above the band:
 
@@ -8763,15 +8773,57 @@ The 2026-12-04 scorecard (mu, `scorecard_mu.csv`, 310 windows with 15 runs), fie
 | mean glucose | 67 / 9 / 24 | 75 / 7 / 18 |
 | insulin per day | 43 / 14 / 43 | 57 / 8 / 35 |
 
-**What limits it is the center, not the width.** Within-person SD of t<70 across real 13-day windows: median 0.91
-(0.32 on a square-root scale). Generator across seeds within one training: 0.96 (0.32). For TIR and median glucose
-one training is too narrow (3.07 against 4.34; 4.44 against 7.09) and the five trainings together make it up (4.18;
-7.92), which is model uncertainty standing in for real window-to-window variation and not something to rely on.
-Removing the pooled t<70 bias uniformly does not help (inside 53% shifted, 54% scaled, on the default estimator):
-the misses change side. LESSONS 334's untested channel, that each person's band is too narrow, is closed for t<70.
-The worst row is insulin delivered: the field is above the band in 35% of windows.
+**The band is too wide, which flatters the corrected figure (review).** Within-person SD of t<70 across real
+13-day windows: median 0.91 (0.32 on a square-root scale). Generator across seeds within one training: 0.96 (0.32).
+Across all 15 runs: **1.42** (0.45). So one training's spread matches a person's real variation and the pooled band
+adds model-to-model variation on top, which is not a person's variation and makes the band easier to land in. For TIR
+and median glucose the reverse holds within a training (3.07 against 4.34; 4.44 against 7.09) and the pooling makes it
+up (4.18; 7.92). The honest coverage figure is per training, which three seeds cannot give; it needs about 15 seeds
+of one training. Until then 69% is an upper reading. **And the miss is one-sided, which a symmetric 80% target
+hides: 27% of windows have the field below the band and 4% above. The split goes wherever the coverage figure goes.**
+Removing the pooled t<70 bias uniformly does not help (inside 53% shifted, 54% scaled, default estimator): the misses
+change side. The worst row is insulin delivered: the field is above the band in 35% of windows.
 
-This moves a milestone number in my favor, so it goes to review to re-derive before anything is built on it.
-`ice_gen.stats.predictive_band` is the estimator, with its two known answers in the docstring. **The one-line check
-for any "inside the generated range" figure: score the generator against itself the same way first; if that does not
-come back at the nominal rate, the estimator is the finding.**
+Review re-derived the estimator correction and the scorecard re-read (their join gives 310 windows, as here; the 313
+is the scorecard's field rows) in `runs/2026-12-24-review-coverage/`. `ice_gen.stats.predictive_band` is the
+estimator, with its two known answers in the docstring. **The one-line check for any "inside the generated range"
+figure: score the generator against itself the same way first; if that does not come back at the nominal rate, the
+estimator is the finding.**
+
+### 365. After an entry of 30 g or more the generated meal is too small for its insulin, measured on the entry and not on the low; a probe registered before it runs
+
+Every profile of the post-meal lows so far was aligned on the low (279, 363), which selects on the outcome. Aligned
+instead on the carb entry (`runs/2026-12-24-ice-descent/entryprof.py`: entries with no other entry in the prior 3 h,
+production recipe training 0, same windows, field clean mask, person-mean over people with the bin on both sides):
+
+| entered | people | glucose at 0 / 60 / 120 / 180 min, field | generator | ICE at 15 / 30 / 60 min, field | generator | IOB at 60 min, field / gen | entries followed within 5 h by <70, field / gen | by <54 |
+|---|---|---|---|---|---|---|---|---|
+| 15-30 g | 204 | 132 / 158 / 154 / 152 | 134 / 155 / 152 / 146 | 87 / 117 / 103 | 74 / 101 / 94 | 5.0 / 4.5 | 28.3 / 30.9 | 8.2 / 11.7 |
+| 30-60 g | 206 | 137 / 166 / 162 / 160 | 130 / 149 / 141 / 138 | 100 / 139 / 129 | 80 / 115 / 111 | 6.5 / 6.3 | 27.3 / 37.6 | 7.7 / 15.1 |
+| >60 g | 81 | 133 / 168 / 162 / 171 | 132 / 151 / 132 / 128 | 111 / 156 / 155 | 88 / 143 / 136 | 9.3 / 10.4 | 23.1 / 43.2 | 5.8 / 22.2 |
+
+For the same insulin the generated glucose peaks 15-20 mg/dL lower and sits 20-40 lower two to three hours on. The
+labelled size per gram entered agrees in direction (`sizeratio.py`, field labels against generated meals started by
+an entry): 30-60 g, 42.9 g of meal for 45.4 entered against 36.3 for 41.4; >60 g, 49.0 for 84.0 against 40.2 for
+75.8. The generator also starts more meals from entries (3.52 a day against 2.78) with the same total grams in them
+(112 against 114), so each entry's meal is smaller while its bolus is sized by the entry. LESSONS 279 had the counts
+and ruled the timing out on a per-window correlation of 0.01; it never looked at what follows an entry.
+
+**An association until someone moves it (check 11), so the probe moves it.** `PLANT_ENTRY_SIZE_GAIN="15:1.15"` scales
+the pulse of a meal started by an entry of at least 15 g; entry and bolus untouched. Off by default. Gate, tree
+ice-349c against ice-365a (one file apart, two windows): unset, trace and actions byte-identical; set, they differ
+and entry-started meals grow 34.4 -> 38.3 and 34.1 -> 36.3 g. Two arms, x1.15 and x1.30, training 0, the 355 windows.
+
+**Registered before either runs. Baseline: glucose 120-180 min after a 30-60 g entry 138-141 against the field's
+160-162; t<54 within 3 h of a carb entry 0.96% of all time against 0.23; t<70 4.10, TIR 76.49, mean 141.6.**
+
+- *Mechanism.* Glucose 120-180 min after a 30-60 g entry rises by at least 5 mg/dL at x1.15 and 10 at x1.30. Under 3
+  at x1.30 means Loop's response absorbs the extra and size per entry is not the lever, whatever the table says.
+- *Outcome.* t<54 within 3 h of an entry falls by at least 0.10 at x1.15 and 0.25 at x1.30 (a third of the 0.73
+  excess). Mechanism passing and this moving under 0.10 at x1.30 means the depth is not the meal's size, and the
+  hour-scale trough of 363 is next.
+- *Guard.* Mean no higher than 148.7, TIR no lower than 73.6.
+
+Not a candidate for adoption either way: the network drew its background knowing its own meal sizes, so a plant-only
+scale counts some of the meal twice. If both pass, the training-side target is how many entries start a meal and how
+big that meal is for the grams entered, registered separately.
