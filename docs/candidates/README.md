@@ -222,7 +222,7 @@ hash have no surviving traces.
 | [C80](#c80--shape-of-day-target-aim-lower-in-the-hours-that-fall-least-higher-in-the-hours-that-fall-undefended) | Shape-of-day target on gr2 + slow RC B: per-local-hour correction-range offsets by decision hour (new `--candidate-target-hourly`), −5 / −10 at 02–06 for the calm window, against the same offset at 21–01 and 11–15, and +10 / −10 by shape against its mirror | goal / clock | **rejected (pilot, job 868)** | Premise measured on the field (1,030 weighted donors): night's calm is on the rising side (falling 5th percentile −32 against −37, worth ~5 mg/dL of target), the calm hours are 03–08 and 00–02 are the day's worst for t<54, and descents through 90 are defended 41 % at night against 78 % by day. The replay body's low response has no clock and is too shallow in both blocks, so absolute t<70 is not the field's in either. **Result: the calm window is the worst place to lower the target — same lows and mean glucose as the daytime window for −0.166 TIR [−0.215, −0.123], 4.5 TIR per point of t<70 against the dial's 10.5 — because the night is already in range (night TIR 79.6 %). The shape (+10 early night, −10 pre-dawn) cuts early-night t<70 8–9 % and t<54 7–10 % at the dial's price, not better. Depth-and-hour premise holds in 36 of 36 cells** |
 | [C81](#c81--fewer-or-smaller-manual-boluses-what-a-change-in-the-persons-bolusing-buys-on-the-low-side) | A measured behavior change, not an algorithm candidate (Pete, 2026-12-23): on gr2 + slow RC B, drop or shrink a share of the person's manual boluses (all, meal-time, corrections), or replace them with a share of the calculator's suggestion; rep_v33 first | scored on rep_v33 (job 870): every arm lowers t<70 and TIR at the needs dial's own price; none separable from the dial at equal t<70; dropping all boluses is 1.4 points below it; corrections carry about 1.5× the t<70 and 2× the t<54 of meal-time boluses per unit |
 | [C82](#c82--dosing-sooner-after-an-outage-an-upper-bound-screen) | Recovery after outages of 30 min or more (TIDEPOOL-382): the replay's excess out-of-range time after them is 0.2 points; upper-bound arm = `B` with full automatic-bolus application everywhere | closed (job 872): the upper bound removes 0.03 of the 0.2 points, nothing in the first hour; no resume rule built |
-| [C83](#c83--integral-rc-on-gr2--slow-rc-b-on-the-ice-generator) | Integral RC (with clamp, all day) on gr2 + slow RC B, on the ICE generator (TIDEPOOL-372): the shipped exclusion rests on replay only (C58) | dose-more (RC) | run (simbox job 877); own-entries row re-derived by review | **Generator, 166 donors: own entries +1.46 TIR [+1.00, +1.93] at equal t<70, which replay (C58) did not show; no entries t<70 +0.54, t<54 +0.19 at ×1.00 with no equal-lows reading inside either dial.** gen.py's default path carries deployed integral RC for 39 donors: a level error of +0.54 / +0.74 TIR in a B arm |
+| [C83](#c83--integral-rc-on-gr2--slow-rc-b-on-the-ice-generator) | Integral RC (with clamp, all day) on gr2 + slow RC B, on the ICE generator (TIDEPOOL-372): the shipped exclusion rests on replay only (C58) | dose-more (RC) | run (simbox job 877); own-entries row re-derived by review; C83b (real meals, Mac job 879) run 2026-12-25, not yet re-derived | **Generator, 166 donors: own entries +1.46 TIR [+1.00, +1.93] at equal t<70, which replay (C58) did not show; with each person's real meals held identical in both arms (C83b) +1.23 and +1.22 on the two trainings, t<54 unchanged, lows moved toward the night; no entries t<70 +0.54, t<54 +0.19 at ×1.00 with no equal-lows reading inside either dial.** gen.py's default path carries deployed integral RC for 39 donors: a level error of +0.54 / +0.74 TIR in a B arm |
 
 ---
 
@@ -8673,12 +8673,45 @@ adds the second reference arm, named apart as the naming rule requires: **as dep
   move by less than the two unfilled people move them. The allowance exists because integral RC and the factor cost the 20
   people +0.28 time below 70, so "gain over as deployed" is measured at a higher low-side level (cohort t<70 2.15 against
   2.10) than "gain over stock". The two are reported side by side; stock remains the reference for ranking candidates.
+- **The lower end of the per-person gain, beside the mean (added 2026-12-25).** 10th percentile of per-person TIR gain,
+  own entries, arm at its placed setting minus the reference at ×1.00, weighted; interval with the placement redone on
+  every person resample (300), the same kind of width as the mean's. Rep cohort on 143; broad bed 1,028 (job 722 stats as
+  E88 published them).
+
+  | Arm | broad bed vs stock: mean | broad bed: 10th pct | rep vs stock: mean | rep vs stock: 10th pct | rep vs as deployed: 10th pct |
+  |---|---|---|---|---|---|
+  | gr2 + standard RC | +1.44 [+1.17, +1.63] | −0.05 [−0.23, +0.03] | +1.13 | −0.10 [−1.42, +0.11] | −0.94 [−1.83, −0.29] |
+  | gr2 + slow RC B | not run on this bed | | +0.90 | −0.66 [−2.23, −0.34] | −1.54 [−2.93, −0.46] |
+  | B + needs rule | +1.77 [+1.21, +2.16] | −0.71 [−1.25, −0.46] | +1.24 | −1.28 [−2.99, −0.68] | −1.60 [−3.19, −0.71] |
+  | Loop Adaptive | +4.03 [+2.69, +4.62] | −3.74 [−4.81, −3.21] | +1.55 | −5.82 [−12.27, −3.19] | −5.72 [−12.06, −3.61] |
+  | stock, class 2 | +0.04 [−0.11, +0.12] | −0.66 [−0.90, −0.56] | | | |
+
+  **The arms order the opposite way at the two ends.** gr2 with standard RC has the smallest mean among the non-stock arms
+  and the only 10th percentile near zero on both beds; each step up in mean comes with a worse bottom tenth, to Loop
+  Adaptive's, where 14 % of weight on the broad bed and 19 % on the rep cohort lose more than 3 points against stock
+  (27 % and 30 % lose more than 1). Losing more than 1 point against stock: standard RC 1 % and 5 %, needs rule 6 % and
+  16 %, B 8 % on rep. On the rep cohort about 15 weighted people sit below the line, so its intervals are wide and the
+  three Loop arms' overlap; on the broad bed they do not. For Loop Adaptive on rep, 7 of 300 resamples had no placement
+  and are dropped. **Against as deployed the worst person under every Loop arm is the same one (−6 to −8), the person who
+  gained most from their own deployed configuration (+10.2 over stock): the candidate arms are built on stock, so the 20
+  give up integral RC or the factor when moved to them. The as-deployed column's lower end is what those 20 lose by
+  switching, which the mean hides.** The statistic is recomputed, not carried, whenever an arm is re-placed.
+  (`p10.py`, `p10_replace.py` and their logs.)
+- **B has no placement against the as-deployed reference on 145** until the cohort's rule for people with no measured
+  announce share is settled (project's); as-deployed gains are quoted on 143 with the 145 figure beside.
 - **Limits.** Deployed RC is the window majority; a person who changed RC mode inside the window is replayed on one mode.
   The `prefix_irc` commands and this arm differ in pin for the 19 (`f5bd59d5` there, `f3231a65` here), recorded as
   identical with the intervening flags off. Twiist's deployed controller is represented by stock Loop on temp basal, as in
   `pure`; the residual against the field for that group is not addressed here.
-  Replayed glucose has no floor in these replays; removing episodes that go below 20 mg/dL moves placed gains on this
-  bed by about 0.1 against stock (`runs/2026-12-25-samerule/floor_place.py`); not measured against as deployed, not applied here.
+  Replayed glucose has no floor in these replays (three rep people go below 0). As a sensitivity, removing whole
+  below-70 episodes that contain a step under 20 mg/dL and re-placing moves the placed own-entry gains against stock
+  down 0.10 to 0.16 on this bed for the Loop arms (all of it placement; Loop Adaptive −0.02) and **up** 0.06 to 0.12 on
+  the broad bed, where gr2 arms have more such people than stock at ×1.00 (stress full group 43 against 30 of 612, stop
+  12 against 8 of 249). The cut is not neutral, since it removes a real low the arm caused, and the broad-bed arrays
+  carry their own mask, not the published v37 one, so both sides there were scored from the arrays (as-stored placement
+  reproduces the published one: ×1.0144 against ×1.0143). Not measured against as deployed, not applied to any figure
+  here; arms are re-placed after the engine's floor fix. (`runs/2026-12-25-samerule/floor_place.py`, `floor_split.py`,
+  `floor_broad.py`, `floor_broad2.py`.)
 - **Where.** `runs/2026-12-25-asdeployed/` (`mk.py`, `people.csv` with each person's pin, `jobs/commands.tsv`, `score.py`,
   `score.log`, `score143.log`, `own_entries_rows.csv`).
 
@@ -8770,7 +8803,8 @@ Loop Adaptive minus gr2 + slow RC, median TIR, 163 generator donors:
   (TIR up, t<70 up).
 - **Limits:** slow RC here is the generator's standard form, not the exact-recompute form of the replay `B`; the
   generator's t<70 changes run about 1.7 times the field's; one seed per training.
-- **Status: run (simbox job 877, 2026-12-24), result below; the own-entries row re-derived by review.**
+- **Status: run (simbox job 877, 2026-12-24), result below; the own-entries row re-derived by review. C83b (real meals) run
+  2026-12-25, result in its bullet below, not yet re-derived.**
 
 **Result, 2026-12-24. This is the ICE generator, 166 donors, unweighted; it is not the rep_v33 answer, and replay
 ([C58](#c58--overnight-model-terms-for-tight-control-mornings)) did not show the own-entries gain.** 3,984 rollouts, 0
@@ -8875,6 +8909,50 @@ Levels, for scale only: `B` ×1.00 TIR 77.37, t<70 2.36, t<54 0.77 with own entr
   "what does integral RC do for a person who does not react to it", which bounds the part of the gain that does not
   depend on the eating response; it is **not** the true effect, since on a real person the response is part of what
   the change causes. Prediction: a gain remains at equal t<70, smaller than +1.46, between +0.5 and +1.2.
+- **C83b result, 2026-12-25 (Mac job 879). Case: own entries with each person's real meals, entries and manual boluses,
+  identical in both arms. Bed: 166 generator donors, unweighted. Generator, trainings 0 and 1, seed 0 each, `RC=std`.**
+  996 rollouts scored per training, 0 failed; the per-rollout metrics reproduce gen.py's clean-time scores (max difference
+  1e-14). Differences are within a training; levels are on the named training. Every row `BI` minus `B`.
+
+  | | training 0 | training 1 |
+  |---|---|---|
+  | level on that training, `B` ×1.00: TIR / t<70 / t<54 | 85.20 / 3.42 / 0.97 | 83.80 / 3.56 / 1.08 |
+  | **registered read-out: `BI` on its own dial at `B` ×1.00's t<70, mean TIR** | **+1.23 [+0.91, +1.57]** (×0.990) | **+1.22 [+0.92, +1.51]** (×0.981) |
+  | same placement: t<54 | −0.025 [−0.058, +0.006] | +0.018 [−0.009, +0.047] |
+  | same placement: mean glucose / LBGI / HBGI | −1.66 / −0.006 / −0.24 | −1.44 / +0.004 / −0.23 |
+  | same placement: night (00:00–08:00) TIR / t<70 | +1.51 / +0.112 [+0.059, +0.168] | +1.65 / +0.061 [+0.018, +0.109] |
+  | same placement: day t<70 | −0.071 [−0.109, −0.035] | −0.035 [−0.066, −0.007] |
+  | same placement: reading nearest 08:00 in range / below 70 | +1.27 [+0.53, +2.12] / +0.14 [−0.19, +0.53] | +1.25 [+0.53, +2.01] / +0.44 [+0.13, +0.79] |
+  | at ×1.00: TIR | +1.41 [+1.10, +1.75] | +1.48 [+1.16, +1.82] |
+  | at ×1.00: t<70 / t<54 | +0.091 [+0.027, +0.158] / +0.002 [−0.040, +0.040] | +0.157 [+0.107, +0.212] / +0.072 [+0.041, +0.105] |
+  | at ×1.00: 10th percentile of per-person TIR gain | −0.25 [−0.44, −0.07] | −0.35 [−0.56, −0.04] |
+  | at ×1.00: people losing TIR / by more than 1 point / worst | 34 / 4 / −2.99 | 27 / 5 / −2.64 |
+  | at ×1.00: people over 4 % t<70, `B` → `BI` (newly over / newly under) | 44 → 50 (8 / 2) | 53 → 56 (5 / 2) |
+  | no interpolation: `BI` ×0.90 minus `B` ×1.00, TIR / t<70 | −0.35 [−0.72, −0.01] / −0.79 | +0.09 [−0.21, +0.39] / −0.69 |
+  | depth band / hour block (`premise_check`, ×1.00) | holds (p 0.81) / holds (p 0.96) | holds (p 0.23) / holds (p 0.35) |
+
+  - **The gain remains with the eating held fixed: +1.2 TIR at `B`'s t<70 on each training, t<54 not above `B`'s**, at the
+    upper edge of the registered prediction (+0.5 to +1.2) and below the sampled-meal +1.46. `B`'s t<70 is inside `BI`'s
+    replayed dial in every resample. Without the one donor who has no replayed manual boluses (i180) the pooled read-out
+    is +1.21 against +1.22.
+  - **The lows it keeps move toward the night.** At equal total t<70, night t<70 rises and day t<70 falls on both
+    trainings, and the reading nearest 08:00 is below 70 more often (clear of zero on training 1 only).
+  - **Who goes over 4 % repeats more than with sampled meals:** 4 of the 9 people newly over in either training are newly
+    over in both (sampled meals: 1 of 14). In the same training, 1 person is newly over under both real and sampled meals
+    (of 8 and 6 on training 0, of 5 and 9 on training 1). Across trainings the per-person `BI` − `B` correlates 0.81 for
+    TIR and 0.35 for t<70; `B`'s own level correlates 0.87 and 0.90. No pass or fail is read on the 5 % line from one
+    training (8 of 166 and 5 of 166).
+  - **The lower end is milder than with sampled meals**, where the same statistic at ×1.00 was −1.53 [−1.77, −0.65] and
+    −0.91 [−1.61, −0.46] with 21 and 16 people losing more than a point.
+  - **Not covered:** no entries (C83b ran own entries only); any replay bed. The 10th percentile here involves no
+    placement.
+  - `runs/2026-12-24-irc-gen/realmeals/` (`arms.py`, `c83b_score.py`, `c83b_more.py`, `score_both.log`, `more.log`,
+    `premise_s0.log`, `premise_s1.log`).
+- **C83 (sampled meals) per training, at ×1.00, for the same guard columns** (`realmeals/more.log`): own entries, training
+  0: TIR +1.98 [+1.58, +2.42], t<70 +0.161, over 4 % 22 → 24 (newly over 6, newly under 4); training 1: +2.09
+  [+1.69, +2.52], +0.145, 22 → 30 (9, 1). No entries, training 0: TIR +2.25, t<70 +0.583, over 4 % 5 → 16 (newly over
+  11); training 1: +2.65, +0.503, 6 → 17 (12, 1 newly under); newly over in both trainings 5 of 18. How often the
+  plant's rescue kernel fired per arm was not recorded in either run.
 - **Open:** why the generator and replay disagree with own entries (C58 was
   gated to 00:00–08:00 and on the exact-recompute slow RC; this is all day on the generator's standard form); a wider
   dial for the no-entries case (`BI` below ×0.90, `B` above ×1.10).
