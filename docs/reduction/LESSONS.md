@@ -1967,3 +1967,30 @@ sibling directory leaves every downstream script reading the old files without a
      in; and put a uniform change of the same average size beside it, because a per-person rule whose average moved is a
      dial until proven otherwise. When a shared setting looks wrong for a subgroup, compute what each regime allows on its
      own: the binding one may hold no members of that subgroup.
+
+59c. **Withdrawn: "the per-person scale's low-side term is pointed the wrong way." Review found the bar was producing it
+    (2026-12-25).**
+   - **The claim.** 59 and 59b said that across the bed prior t<70 correlates +0.41 with the gain a person's own low budget
+     allows, while `m_i` cuts insulin as prior t<70 rises, so the term is inverted. I had already found the strong version
+     (+0.63) was mostly a laxer-bar artifact and thought the 4 % cap removed it. It does not.
+   - **Why it fails** (review, re-derived with their own code; I then reproduced their figures with mine, `withdraw.py`).
+     The capped bar is min(own current-Loop t<70, 4), and 780 of 1,025 donors (76 %) sit under 4 %, so for them the bar is
+     still their own current lows — which correlate +0.821 with prior t<70. Give every donor the **same** bar and the sign
+     reverses: flat 4 % −0.454, flat 3 % −0.541, flat 2 % −0.611 (below 140: −0.433, −0.475, −0.526). Prior t<70 also
+     correlates +0.679 with Loop Adaptive's own t<70 at a fixed gain: people with more lows before have more lows under it
+     too. Against a common low budget the term points the right way, and the arm I had proposed (that term removed or
+     reversed) would give more insulin to the people who reach any fixed budget soonest. Withdrawn from the card.
+   - **Other corrections from the same review, all accepted.** "At least break-even, size unknown", never "a lower bound":
+     the censoring is 92 at the top of the grid and 48 at the bottom below 125, 71 and 70 in 125–140, and the
+     bottom-censored donors are still over their bar at the lowest gain, so the true figure is lower, not higher; 87 of 173
+     and 114 of 245 donors still lose TIR, worst −13.7 and −15.4. "Not schedules on three tests" is too strong for the
+     thirds, which are underpowered (flattest third −0.47 [−1.38, +0.43]; the other two minus it −0.91 [−1.94, +0.15], in
+     the hypothesis's direction) — the answer rests on the hour-of-day shape and on the dial, not on the thirds. And the
+     trace and stats routes are not the same mask (stats n over trace n 0.990–1.021), so they do not "agree to rounding".
+   - **Review's better lead, which needs no bar at all.** The same gain for everyone, TIR change against current Loop with
+     t<70 as a level: below 125 −1.07 / −0.54 / −0.15 / +0.20 / +0.51 at g 0.80 to 1.20, and 125–140 −1.52 / −0.66 / +0.18
+     / +0.96 / +1.65, with t<70 below current Loop's at every grid point in both groups (5.87 → 2.77 to 3.51; 3.39 → 2.25
+     to 3.14). At g 1.00 the loss is gone in both with their lows still down.
+   - **Check.** When a per-person allowance is solved against a bar derived from that person's own record, the allowance
+     inherits the bar's correlations: re-solve against a bar that is identical for everyone before reading any correlation
+     between the allowance and a personal trait as a property of the rule under test.
