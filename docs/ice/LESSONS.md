@@ -8827,3 +8827,30 @@ and entry-started meals grow 34.4 -> 38.3 and 34.1 -> 36.3 g. Two arms, x1.15 an
 Not a candidate for adoption either way: the network drew its background knowing its own meal sizes, so a plant-only
 scale counts some of the meal twice. If both pass, the training-side target is how many entries start a meal and how
 big that meal is for the grams entered, registered separately.
+
+### 366. The probe of 365: a bigger meal per entry raises glucose after the entry as predicted and leaves time below 54 where it was. The depth is not the meal's size
+
+Both arms of 365 ran (training 0, seed 0, 342 windows / 269 people common to all arms, field clean mask;
+`runs/2026-12-24-ice-descent/probe365.log`, `probe365_bg.log`), read against the bars written before them:
+
+| | field | x1.00 | x1.15 | x1.30 | bar | |
+|---|---|---|---|---|---|---|
+| glucose 120 / 150 / 180 min after a 30-60 g entry | 162 / 162 / 160 | 141 / 137 / 138 | 148 / 143 / 143 | 154 / 149 / 150 | +5 at x1.15, +10 at x1.30 | **passes** (+6, +12) |
+| t<54 within 3 h of a carb entry, % of all time | 0.23 | 0.96 | 0.93 | 0.87 | -0.10, -0.25 | **fails** (-0.03, -0.09) |
+| 30-60 g entries followed within 5 h by <54 | 7.7% | 15.1% | 15.2% | 14.6% | | |
+| >60 g entries followed within 5 h by <54 | 5.8% | 22.2% | 20.3% | 18.6% | | |
+| t<70 / t<54, all time | 2.93 / 0.45 | 4.13 / 1.53 | 4.01 / 1.53 | 3.88 / 1.48 | | |
+| TIR / mean | 74.4 / 145.9 | 76.2 / 141.9 | 75.1 / 144.1 | 74.0 / 146.2 | mean <= 148.7, TIR >= 73.6 | holds |
+
+The switch did what it says (mechanism bar), and at x1.30 the mean lands on the field's. Time below 54 after
+entries fell by 0.09 of a 0.73 excess. By the reading fixed in advance: **the average meal being small for its
+insulin is real and is a level error (4 mg/dL of mean, 2 points of TIR), and it is not why the lows after entries
+are deep.** Raising the average by 12 mg/dL two hours after an entry while the share of entries that end below 54
+stays at twice the field's means the excess sits in the spread of what follows an entry, not in its center.
+
+The 365 table was an association that looked like a lever; intervening on its axis moved the level and not the
+target (check 11). What it would have cost to skip the probe: a training-side change to meal size per entry adopted
+for the lows, which it would not have fixed.
+
+Still one training, one seed; the level shift (2.2 TIR points, 4.3 mg/dL) is well beyond the range across trainings
+at fixed recipe (1.3 TIR points, 2.3 mg/dL, job 810), the t<54 shift (0.05 of all time) is inside it (0.16).
