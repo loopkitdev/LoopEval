@@ -2109,6 +2109,12 @@ sibling directory leaves every downstream script reading the old files without a
      `low_response_trigger.json`, dated Dec 14 against a Dec 11 trace. I looked at four file dates in a sorted listing and
      read "unchanged"; the one that had changed was not among the four printed.
    - **And** run every compared arm fresh in one job, the flat arm included, which is what protected this experiment.
+   - **Corrected the same day: the check is the content, not the time.** Hours later I used the time comparison above on
+     the representative export, saw all 159 trigger files dated 2026-12-13 against runs of 2026-12-11, and reported
+     that the published representative row mixed trigger-file versions. It does not: the files are byte-identical to
+     the 2026-12-11 copies (an in-place re-export wrote the same bytes again). Project found it by hashing. The check
+     that is right in both directions: `cmp <live file> <the copy the stored run read>` (or md5 of both), per donor;
+     passing value here "159 pairs, 0 differ". A newer time only says where to look.
 
 61. **On the generator, Loop Adaptive's gain over current Loop moves with where the training places the person's glucose,
    and a Loop arm's gain does not (2026-12-25, project's question after docs/ice/LESSONS.md 368; review re-derived it, `runs/2026-12-25-review-gen-training/`).**
