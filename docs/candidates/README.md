@@ -224,7 +224,7 @@ hash have no surviving traces.
 | [C81](#c81--fewer-or-smaller-manual-boluses-what-a-change-in-the-persons-bolusing-buys-on-the-low-side) | A measured behavior change, not an algorithm candidate (Pete, 2026-12-23): on gr2 + slow RC B, drop or shrink a share of the person's manual boluses (all, meal-time, corrections), or replace them with a share of the calculator's suggestion; rep_v33 first | scored on rep_v33 (job 870): every arm lowers t<70 and TIR at the needs dial's own price; none separable from the dial at equal t<70; dropping all boluses is 1.4 points below it; corrections carry about 1.5× the t<70 and 2× the t<54 of meal-time boluses per unit |
 | [C82](#c82--dosing-sooner-after-an-outage-an-upper-bound-screen) | Recovery after outages of 30 min or more (TIDEPOOL-382): the replay's excess out-of-range time after them is 0.2 points; upper-bound arm = `B` with full automatic-bolus application everywhere | closed (job 872): the upper bound removes 0.03 of the 0.2 points, nothing in the first hour; no resume rule built |
 | [C84](#c84--integral-rc-on-gr2--slow-rc-b-on-the-representative-cohort-replay) | Integral RC (with clamp, all day) on gr2 + slow RC B for everyone on rep_v33, replay: `sBI` on the needs dial, three regimes, placed by `one_setting` against stock and against B | dose-more (RC) | **registered 2026-12-25, not queued**: waits on the corrected deployed configuration (TIDEPOOL-402) and the next box start | — (prediction: +0.2 to +0.6 over B in the central case, not a gain with no entries) |
-| [C83](#c83--integral-rc-on-gr2--slow-rc-b-on-the-ice-generator) | Integral RC (with clamp, all day) on gr2 + slow RC B, on the ICE generator (TIDEPOOL-372): the shipped exclusion rests on replay only (C58) | dose-more (RC) | run (simbox job 877); own-entries row re-derived by review; C83b (real meals, Mac job 879) run 2026-12-25, not yet re-derived | **Generator, 166 donors: own entries +1.46 TIR [+1.00, +1.93] at equal t<70, which replay (C58) did not show; with each person's real meals held identical in both arms (C83b) +1.23 and +1.22 on the two trainings, t<54 unchanged, bottom tenth of per-person gain −0.25 and −0.35 at ×1.00, lows moved toward the night and waking below 70 up; no entries t<70 +0.54, t<54 +0.19 at ×1.00 with no equal-lows reading inside either dial.** gen.py's default path carries deployed integral RC for 39 donors: a level error of +0.54 / +0.74 TIR in a B arm |
+| [C83](#c83--integral-rc-on-gr2--slow-rc-b-on-the-ice-generator) | Integral RC (with clamp, all day) on gr2 + slow RC B, on the ICE generator (TIDEPOOL-372): the shipped exclusion rests on replay only (C58) | dose-more (RC) | run (simbox job 877); own-entries row re-derived by review; C83b (real meals, Mac job 879) run 2026-12-25, re-derived by review | **Generator, 166 donors: own entries +1.46 TIR [+1.00, +1.93] at equal t<70, which replay (C58) did not show; with each person's real meals held identical in both arms (C83b) +1.23 and +1.22 on the two trainings, t<54 unchanged, bottom tenth of per-person gain −0.25 and −0.35 at ×1.00, lows moved toward the night and waking below 70 up; no entries t<70 +0.54, t<54 +0.19 at ×1.00 with no equal-lows reading inside either dial.** gen.py's default path carries deployed integral RC for 39 donors: a level error of +0.54 / +0.74 TIR in a B arm |
 
 ---
 
@@ -9088,10 +9088,26 @@ Levels, for scale only: `B` ×1.00 TIR 77.37, t<70 2.36, t<54 0.77 with own entr
     −0.91 [−1.61, −0.46] with 21 and 16 people losing more than a point.
   - **Not covered:** no entries (C83b ran own entries only); any replay bed. The 10th percentile here involves no
     placement.
+  - **Re-derived by review, 2026-12-25** (its own scorer on the 1,992 rollout logs, `runs/2026-12-25-review-c83b/`;
+    `premise_check` rows not re-derived). Every figure in the table above its last row reproduces. What it adds:
+    - **"Identical in both arms" holds for what the person does, not for the whole body.** The action log (meals, carb
+      entries, manual boluses) and the meal disturbance are identical across all six rollouts for 332 of 332
+      donor-trainings. The generated background disturbance is not: it is 0.54 [0.39, 0.69] and 0.75 [0.58, 0.93] mg/dL
+      per hour higher in the `BI` arm (level 31 to 32). It pushes glucose up in the arm that doses more, so it works
+      against the gain.
+    - **The two trainings are not two samples.** With real meals they share the 166 people and the same action log;
+      only the background model differs (read-outs differ by −0.01 [−0.27, +0.25]). "On both trainings" means the
+      result does not depend on which background model is used.
+    - **At the placed setting** (×0.990 / ×0.981), where the claim is made: 10th percentile of per-person TIR gain −0.39
+      / −0.33, 40 / 32 people losing TIR, worst −3.00 / −2.69. Equal t<70 is a cohort mean: t<70 rises for 83 / 81 of
+      the 166 (worst +1.67 / +1.34) and t<54 for 78 / 80 (worst +0.85 / +1.29).
+    - **Two donors have no replayed manual boluses, i161 as well as i180.** Whether i161's is its real record is not
+      checked; the "without i180" figure above removes one of the two.
   - **Conclusion (wording set by project, 2026-12-25).** On the generator with real meals (166 donors, unweighted, own
     entries), integral RC on top of gr2 + slow RC B adds 1.2 TIR at equal time below 70 on both trainings, with time
-    below 54 unchanged and a bottom tenth of per-person TIR gain of −0.25 to −0.35 at ×1.00; it shifts lows toward the
-    night, and waking below 70 rises. Whether it is a gain on the representative cohort is not shown: there is no placed
+    below 54 unchanged and a bottom tenth of per-person TIR gain of −0.25 to −0.35 at ×1.00 (−0.39 and −0.33 at the
+    equal-lows setting, where time below 70 still rises for about half of the people); it shifts lows toward the
+    night, and waking below 70 rises. The two trainings share people and meals and differ in the background model only. Whether it is a gain on the representative cohort is not shown: there is no placed
     rep_v33 arm yet ([C84](#c84--integral-rc-on-gr2--slow-rc-b-on-the-representative-cohort-replay), registered).
   - `runs/2026-12-24-irc-gen/realmeals/` (`arms.py`, `c83b_score.py`, `c83b_more.py`, `score_both.log`, `more.log`,
     `premise_s0.log`, `premise_s1.log`).
