@@ -8883,7 +8883,7 @@ matched IOB, with its bar written first.
 
 Check for this kind of claim: before saying an excess is "in the spread", print the SD on both sides. It was one line.
 
-### 368. Coverage per training is 50-59% for t<70, and two trainings of one recipe disagree about a person's level as much as either disagrees with the field (sent to review; not re-derived)
+### 368. Coverage per training is 50-59% for t<70, and on glucose level two trainings of one recipe disagree about a person as much as either disagrees with the field (table re-derived by review)
 
 15 seeds each of trainings 0 and 1, production recipe, 340 windows / 267 people (`runs/2026-12-24-ice-descent/
 score811.py`, jobs 810 + 811, tree ice-349c). 10-90 band by plotting positions (364). Share of windows, %:
@@ -8906,4 +8906,21 @@ score811.py`, jobs 810 + 811, tree ice-349c). 10-90 band by plotting positions (
   one training carries a per-person level error the seeds do not show; the pooled band's width was mostly this; and
   the milestone's band needs a stated choice between one training and the pool, which is a bar-anchor question.
 
-`docs/ice/TARGETS.md` is unchanged until review has its own number.
+**Review re-derived the table** from the scored rows with its own band code (`runs/2026-12-25-review-ice-coverage/`;
+the field rows re-scored from the step tables, the generator rows not, since the outputs are not on its machine), and
+corrected the reading:
+
+- *The cross-training column is real.* Shuffling the 30 runs between trainings inside each window returns 81-84.
+- *It is per person, not a shift.* Difference of the two trainings' 15-seed window means, mean glucose: average -1.2
+  mg/dL, SD across windows 13.9 where seed noise alone gives 2.9. For the 63 people with two windows it repeats
+  (r +0.72 mean, +0.95 t<70).
+- *"As much as the field" holds for glucose level only.* Other-training minus field coverage, per person, 95%
+  interval: mean -3.2 [-9.1, +2.6] and +0.2 [-5.2, +5.6]; median -8.9 and -7.2 (the field is inside MORE often than
+  the other training). But TIR +9.4 [+2.9, +15.8] and +12.5; t<54 +18.0 and +11.1; t<70 +4.6 [-1.1, +10.3] and +7.0
+  [+1.3, +13.2]. On TIR and the low side the trainings disagree by well over seed noise and the field is farther still.
+- *The same seed number shares its noise across trainings* (residual correlation +0.42 to +0.53, against 0.00 for
+  seed k with seed k+1): the plant's random streams are seeded by seed alone. No column here is biased by it, but
+  pooled runs across trainings are pairs, not independent draws, and a contrast between trainings is taken per seed.
+- Two trainings cannot say how wide the between-training spread is in general.
+
+`docs/ice/TARGETS.md` now carries the per-training figures.

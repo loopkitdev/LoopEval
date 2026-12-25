@@ -22,10 +22,10 @@ reacts to, insulin need and behavior; 3 = diagnostics.
 
 | Row | Definition | Field | Generator (mu, 2026-12-04) | Bar |
 |---|---|---|---|---|
-| TIR | Time 70–180, clean time (field mask on both sides), edits' 13-day pre windows, own settings (`scorecard_mu.py`, 247 people, 313 windows; generator 5 trainings × 3 seeds) | 77.9 (median person 80.4); week-to-week SD median 3.2 | 77.9; bias by training −1.2 to +0.3; field inside the window's 15-run p10–p90 60% | pooled bias < week-to-week variation; field inside p10–p90 ~80% |
-| t<70 | Time below 70, same | 2.55 (median person 1.98); week-to-week SD median 0.64 | 4.12; bias +1.45 to +1.73 on every training; inside p10–p90 61% (field below 33%) | as TIR: **fails** (bias 2.5× the week-to-week variation) |
-| Median glucose | Per person, same | 133.1; week-to-week SD median 5.7 | 131.6; bias −2.3 to +0.6; inside p10–p90 68% | as TIR |
-| t<54 | Guard only (LESSONS 147) | 0.34 (median person 0.15) | 1.55; bias +1.1 to +1.3; inside p10–p90 68% (field below 31%) | no unusually large rise |
+| TIR | Time 70–180, clean time (field mask on both sides), edits' 13-day pre windows, own settings (`scorecard_mu.py`, 247 people, 313 windows; generator 5 trainings × 3 seeds) | 77.9 (median person 80.4); week-to-week SD median 3.2 | 77.9; bias by training −1.2 to +0.3; field inside one training's 15-seed p10–p90 54% and 47% (two trainings; LESSONS 368) | pooled bias < week-to-week variation; field inside p10–p90 ~80% |
+| t<70 | Time below 70, same | 2.55 (median person 1.98); week-to-week SD median 0.64 | 4.12; bias +1.45 to +1.73 on every training; inside one training's 15-seed p10–p90 59% and 50% (field below 33% and 37%, above 8% and 13%; LESSONS 368) | as TIR: **fails** (bias 2.5× the week-to-week variation) |
+| Median glucose | Per person, same | 133.1; week-to-week SD median 5.7 | 131.6; bias −2.3 to +0.6; inside one training's 15-seed p10–p90 56% and 51% (LESSONS 368) | as TIR |
+| t<54 | Guard only (LESSONS 147) | 0.34 (median person 0.15) | 1.55; bias +1.1 to +1.3; inside one training's 15-seed p10–p90 56% and 58% (field below 42% and 38%; LESSONS 368) | no unusually large rise |
 | Change: TIR, t<70, median | Predicted vs field change on held-out settings edits (`ps_eval_k.py`, 337 scored edits, drift-removed field), correlation pooled over 5 trainings | — | TIR 0.32, t<70 0.34, median ≈ 0.40 | beats the base's correlation beyond training noise; accurate to about half a candidate lift |
 | Schedule shape: own vs flat | Flat minus own schedule, TIR and t<70 by hour (`ownflat.py`) | replay: TIR −2.12, t<70 3–8 h +2.55 | TIR +0.10, t<70 3–8 h +0.66 | same sign as replay, smaller (replay assumes no compensation) |
 
