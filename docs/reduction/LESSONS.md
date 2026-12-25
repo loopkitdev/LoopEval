@@ -2039,13 +2039,27 @@ sibling directory leaves every downstream script reading the old files without a
    - **The gain owes no correction** (`insample.py`): placing on a random half of the donors and reading the central median
      TIR gain on the other half, 400 splits, gives **+4.43 held out against +4.44 in sample, optimism +0.004 TIR**. One
      scalar fitted against a bed-level constraint over a thousand donors barely overfits.
-   - **The guard does not transfer.** At g 0.836 the binding regime has exactly zero margin: no entries, weighted t<70
-     1.4418 against current Loop's 1.4418 (own entries +0.52, half +0.17). So it holds on a fresh sample about half the
-     time, and that rate is a property of sitting on the constraint rather than of the test (`sens.py`): 51.2 / 46.8 / 48.2
-     / 51.5 % at 10 / 25 / 50 / 75 % held out, 47.0 % in full-bed-size bootstraps, 45.2 % stratified on announce group,
-     50.7 % with every donor counted equally. The margin's spread narrows sixfold from n 102 to n 768 while the pass rate
-     does not move. For contrast, g 0.78 holds in 98.8 % of the same halves and g 0.80 in 93.8 %, so a placement that
-     transfers costs about 0.4 to 0.6 TIR of the headline (+3.98 and +4.18 against +4.62).
+   - **The guard has no margin, and "holds half the time" is an identity, not a finding** (project's correction, same
+     day). At g 0.836 the binding regime has exactly zero margin: no entries, weighted t<70 1.4418 against current Loop's
+     1.4418 (own entries +0.52, half +0.17). I reported that the guard holds on a held-out half in 50.7 % of splits as if it
+     were measured about this bed. It is one half by symmetry for any arm and any size: the rule is monotone in the dial,
+     so the guard holds on half B at half A's placement exactly when A's placement is no larger than B's, and the halves
+     are exchangeable. What carries information is how far the setting must back off: over 4,000 halves of the bed
+     (`refdial.py`), g 0.80 holds in 93.6 % (standard error 0.4) and g 0.78 in 99.3 % (0.13), at central median gains +4.18
+     and +3.98 against 0.836's +4.62, so 0.44 and 0.64 TIR. Those are rates over resamples of this bed; on a new bed of the
+     same size the rate at 0.80 is lower, about 86 % if the margin is roughly normal (project's arithmetic, not measured).
+   - **Three labels of mine corrected.** `sens.py` table A tests the whole-bed placement on subsets of the bed that set
+     it, so its zero mean margin could not have come out otherwise and it is not "held out". The two 400-split figures I
+     sent to two people (93.2 / 99.8 and 93.8 / 98.8) were Monte Carlo draws of one quantity, about 2.5 points of noise
+     each. And "at full-bed size the placement is nearer 0.81 to 0.82, by a square root of two" was my reasoning and is
+     wrong: a half drawn without replacement has the same sampling variance as a full-size bootstrap (the finite-population
+     factor cancels the halving), which the two margin spreads show ([−0.059, +0.055] against [−0.060, +0.057]).
+   - **Reference arms, same test** (`refdial.py`, for the ledger). gr2 + slow RC B + needs rule and gr2 standard RC placed
+     by the identical rule: binding margin zero for both, gain optimism −0.036 and −0.004 TIR on halves, and +0.010 and
+     −0.002 when the placement is chosen on only 145 donors (rep_v33's size, the broad bed subsampled); Loop Adaptive
+     −0.002 and +0.006. So one scalar does not overfit the gain even at 145 donors. A first run of this truncated Loop
+     Adaptive's placement search at the own-entries grid floor and printed 33.8 % and not-a-number; the search bounds now
+     span every regime's grid.
    - **It is not a property of this candidate.** Any "largest dial satisfying the guard" figure reported without a margin
      has it, reference-arm dials included. Sent to the ledger's owner in that form so it does not read as a fault of the
      candidate; project put it in GOALS M2 on main (PeteSchwamb/LoopEval@a85c2281).
