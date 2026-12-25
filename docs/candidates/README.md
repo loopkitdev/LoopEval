@@ -211,6 +211,7 @@ hash have no surviving traces.
 | [E100](#e100--at-equal-lows-the-four-arms-are-not-one-mechanism-loop-adaptive-leads-and-with-no-entries-the-reading-is-clean) | *Experiment*: the four M2-era arms against EACH OTHER at matched weighted-mean t<70, on the existing m1rep replays | Ordering adp > nrB > sB > std in the weighted MEAN (the three Loop arms' medians all span zero). Adaptive's no-entry lead survives matching on the guard column (`std - adp` -3.77 [-5.64, -1.91]) and holds the best worst-case t<54; with own entries it carries a broad severe-low penalty (63 % of weight over 0.25 against 36-39 %) | measured, amended twice the same day | Registered prediction (all gaps near zero, the arms being one mechanism) refuted. Loop Adaptive's OWN placement is outside its replayed nat grid -- only the direction that moves it up to the others' low side is readable. Its other three objections stand |
 | [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) | *Correction*: E91, E95–E101, C56, C80, C81, C82 re-scored on the fixed replays of the 19 field-IRC donors (scorers read pre-fix m1rep files; three runs inherited the flags) | — | done (job 875 + scorer re-runs) | **Current Loop 68.00 / 64.75 / 60.44, not 68.51 / 65.78 / 61.66; gap to 70 % 0.43 / 2.63 / 7.31 (was 0.39 / 1.93 / 6.23).** Mean gains move ≤ 0.1. No entry's reading changed; five intervals moved across zero (listed). Loop Adaptive's no-entry lead at matched t<70 shrinks by 0.35–0.43 |
 | [E103](#e103--correction-2026-12-24-loop-adaptives-generator-figures-e84-e77-with-the-loop-arms-on-standard-rc) | *Correction*: E84 and E77's generator line rescored with the 39 integral-RC donors' Loop arms re-run stripped (job 878); adaptive's figures, re-derived by review | — | done | **Loop Adaptive's generator gain over current Loop rises: own entries median +1.8 to +3.0 by training (was +1.4 to +2.6); over gr2 + slow RC +2.7 to +3.9 (was +2.3 to +3.7).** Burden and guard hold before and after |
+| [E104](#e104--an-as-deployed-reference-arm-on-the-representative-cohort) | *Experiment*: current Loop as people run it. Each rep_v33 person on their own deployed configuration (integral RC and/or the glucose-based factor where deployed), ×1.00, own / half / no entries; the stock `pure` arm stays beside it | — | registered 2026-12-25, running | — |
 | [E101](#e101--the-class-1--class-2-switch-is-worth-005-to-015-tir-at-equal-lows-and-it-sits-under-every-vs-current-loop-number) | *Experiment*: does any ledger bed mix `--mid-absorption-isf`, and how big is the class-1 -> class-2 switch with no mechanism change? | **+0.05 to +0.15 TIR at equal mean t<70** (+0.27 to +0.36 at the deployed dial), t<70 +0.019 to +0.036 | measured | Registered prediction (no bed mixes the flag) REFUTED: every bed does, and the flag tracks the ARM -- current Loop is class 1, every candidate class 2. A-vs-B rows are clean; levels vs current Loop and the guard's own bar are not |
 | [E91](#e91--does-c61-survive-tidepool-304s-exact-slow-rc) | *Experiment*: C61's `qZ240` and `B` re-run under `--candidate-slow-rc-recompute-min 5`, the exact slow RC that ships since `9b628587`; same donors, regimes and dial as job 743 | qZ240 − B +0.29 [−0.02, +0.62] mean TIR; **−0.31 [−0.51, −0.09] at matched t<70** | **C61's gain over its base withdrawn** | Registered before results. None of C61's 6,975 replays nor C56's 4,650 carry the flag (checked: 0 of each). The shared-error defense does not cover C61 because its mechanism changes *when* slow RC updates and the approximation changes the same thing — the error is in the same place as the change, so it does not cancel |
 | [E92](#e92--the-integral-rc-clock-gate-overwrites-useirc-rather-than-narrowing-it--a-latent-hazard-with-no-victim-among-the-scored-arms) | *Experiment*: what `--candidate-irc-gate-start-hour/-end-hour` actually does | — | done; **original premise withdrawn** | **The gate overwrites `useIRC` rather than narrowing it** (gate-set-IRC-off vs gate-set-IRC-on: 0 of 6,631 differing; gate vs no-gate: 47.9 mg/dL). **But its original claim — that this turned integral RC on where it was never requested — was FALSE: no arm passes both the gate and `--candidate-integral-rc`, so the gate flags ARE how C58's "integral RC 0–8 am" was delivered.** A latent hazard with no victim; all markings removed from C61/C62/C65/C66. The number it produced (+0.614 at ×1.00, **+0.327 at matched lows**, 80 replays) is the size of overnight integral RC, not of a confound, and bddp05 (+0.344 → −1.515) shows it is not a level shift. **The live finding is elsewhere: `qZ240 − iN8z` +0.33 [−0.06, +0.57] spans zero, so quiet slow RC alone is not established, and C62–C66 all sit on `qZ240`.** Four roles each stopped one level short — presence, hours, comparator, and finally how the arms were built |
@@ -8606,6 +8607,39 @@ largest catalogued low setups (`docs/situations.md` S3, S4) follow the person's 
     +0.066; waking in range +0.38 / +0.49, waking below 70 unchanged (no wake day crosses 70 in either arm's favor,
     3,926 wake days).
 - **Status: screened, closed. Dosing sooner after an outage has nothing to recover that this replay can score.**
+
+## E104 · An as-deployed reference arm on the representative cohort
+frontier (2026-12-25), at project's request; registered before it runs. **The arm every result here calls "current Loop" is
+stock Loop for everyone** (`pure`: standard RC, no glucose-based application factor). That is the right comparator for "is
+the candidate better than stock Loop", and it is not the population as it runs today: on rep_v33, 23 of the 155 replayed
+people (20 of the 145 weighted, 17 % of weight) deploy integral RC with clamp, the glucose-based factor, or both. This entry
+adds the second reference arm, named apart as the naming rule requires: **as deployed**.
+- **Arm.** `dep` at needs ×1.00 in the three regimes (own, half, no entries). For a person whose deployed setup is stock, and
+  for twiist, it is that person's stored `pure` file. For the 23 it is a new replay: that person's stored `pure` command with
+  the deployed flags from `replay_config.json` added (`--integral-rc --integral-rc-clamp` for 19, the factor's five flags
+  for 16, both for 12) and nothing else changed. 69 replays.
+- **One binary and one export per person.** Each of the 23 runs on the pin of their stored `pure` file (`f3231a65` for the 19
+  with integral RC, `f5bd59d5` for the four with the factor alone) and on the v39 export those files read (`rep_v33_v39`), on
+  the same host. So `dep − pure` for a person is one binary, one input, one flag set apart.
+- **This arm carries `--integral-rc` on purpose, and only this arm.** The builder asserts the flag is present on every line
+  that should have it and absent from the `pure` lines it copies.
+- **Controls, before any figure is read.** (1) Three stored `pure` commands re-run verbatim apart from the data dir must
+  reproduce their stored stats. (2) For the seven people who deploy integral RC without the factor, `dep` has the flags of the
+  pre-fix files parked in `2026-12-11-m1rep/prefix_irc/` (which ran integral RC by mistake) and must reproduce them; for the
+  12 with both it should sit near them and not on them.
+- **Read-out.** (a) `dep` against `pure` and against the field on the same scored steps, weighted mean per person, by group
+  (stock Loop people, twiist, the 20). (b) From `one_setting` with `current="dep"`: the four lead arms' paired mean gain over
+  as-deployed at their placed settings, own entries / stress mix / no entries, placement redone per resample, with the share
+  of people gaining; the same rows against `pure` beside them.
+- **What to expect, written first.** Project's unchecked split puts replayed stock 2.9 TIR below the field for the 20 and the
+  16 integral-RC people's own-RC replay 2.26 above their stock replay with 0.26 more time below 70. If that holds, as-deployed
+  raises the reference by about 0.3 to 0.4 TIR in the weighted mean and raises its time below 70, so every arm's gain falls
+  by about that and every placement rises a little (a higher low-side bar). The weighted median may not move at all.
+- **Limits.** Deployed RC is the window majority; a person who changed RC mode inside the window is replayed on one mode.
+  The `prefix_irc` commands and this arm differ in pin for the 19 (`f5bd59d5` there, `f3231a65` here), recorded as
+  identical with the intervening flags off. Twiist's deployed controller is represented by stock Loop on temp basal, as in
+  `pure`; the residual against the field for that group is not addressed here.
+- **Where.** `runs/2026-12-25-asdeployed/` (`mk.py`, `people.csv`, `jobs/commands.tsv`).
 
 ## E103 · Correction, 2026-12-24: Loop Adaptive's generator figures (E84, E77) with the Loop arms on standard RC
 
