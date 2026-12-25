@@ -2147,3 +2147,29 @@ sibling directory leaves every downstream script reading the old files without a
      [-0.36, +5.04], includes zero. I had written "least-agreeing gain less" beforehand; wrong direction.
    - **Not separated:** one seed per training, so x is training plus seed.
    - `runs/2026-12-25-adaptive-gen-training-fit/` (`EXPECTED.md` written first, `fit.py`, `fit.txt`).
+
+62. **The person's own hour-by-hour schedule shape, given to Loop Adaptive, is real and worth about a tenth of a TIR point
+   (2026-12-25, the user's question; simbox job 883; at review).** Broad bed, own entries, 1,025 weighted people; flat,
+   own shape (basal shape on the basal rate, geometric mean of the ISF-need and carb-ratio-need shapes on the total daily
+   dose, by local hour, mean 1), and the same shape 12 hours off, all fresh in one job on f5bd59d5 plus bf675bbf (branch
+   adaptive/hour-shape, not merged; no shape = unpatched engine bit for bit on 3 people).
+   - g 0.837: own minus flat +0.06 TIR [+0.01, +0.12] for everyone, +0.12 [+0.04, +0.20] below 140 (of a 1.08 loss
+     against current Loop there), +0.04 at 140 and over; own minus wrong hours +0.29 [+0.19, +0.39]; wrong minus flat
+     -0.23. g 1.00: +0.04, +0.24. Lows unchanged. A larger shape does more (Spearman +0.13).
+   - **The control pair is what made it readable:** own against flat alone would have read "a schedule helps a little";
+     own against wrong hours shows the hours are real, and wrong against flat shows an arbitrary shape costs twice what
+     the right one gains.
+   - Lower bound: the replay body has no daily need pattern beyond the recorded glucose.
+   - **A job check that demands zero failures stops on the bed's known failures.** 18 replays of 6 people who fail in
+     every stored run stopped the job after its first part. Check: failing people must be a subset of the stored run's
+     failing people (`grep FAILED <stored log>`), not zero.
+   - **Refit size, clean:** flat g 1.00 fresh against stored E78 under one mask: TIR +0.0000 [-0.0030, +0.0032], 291 of
+     1,025 people differ at any step, worst -1.14. My earlier +0.012 to +0.016 was a mask difference.
+   - `runs/2026-12-25-adaptive-hour-shape/`.
+
+63. **Loop Adaptive's representative-cohort row, measured rather than extrapolated (2026-12-25, simbox job 886; at
+   review).** Every arm fresh on pin 8f705f36, current Loop in all three cases inside the job (own and no entries equal
+   replay's job 881, 310 pairs, 0 differ). Setting 0.675, inside every grid. Median TIR against current Loop: own entries
+   70.23 / 68.07 (+2.17 [-3.98, +5.70]), stress 68.06 / 64.75, no entries 64.55 / 60.44 (+4.10 [-1.09, +7.28]). The
+   extrapolated row had 71.74 own entries. Every median interval includes zero; without the two people lacking an
+   announce share the setting is 0.621. Placement by frontier's `one_setting` only. `runs/2026-12-25-adaptive-rep-measured/`.
