@@ -8957,3 +8957,32 @@ detector is not. The generator's kernel never carried a clock term, so nothing i
 
 One-line check: run the statistic at a level where the mechanism is absent, on the FIELD, before pricing it
 against any null. It was three runs of an existing script with `--thr`.
+
+### 370. Where two trainings of one recipe disagree about a person: registered before the numbers
+
+368 left this: two trainings' 15-seed window means of glucose differ with an SD of 13.9 mg/dL across windows where
+seeds give 2.9, and the difference repeats for the same person. Coverage of the field by one training's band cannot
+reach 80% while that stands, whatever the bias. The diagnostic uses only stored runs (jobs 810 + 811, trainings 0
+and 1, seeds 0-14, 340 windows; `runs/2026-12-25-ice-trainings/tdiff.py`), no new generation.
+
+Per window and training, the 15-seed mean of: glucose (field clean mask); background ICE (`bgice`) and meal-pulse
+ICE (`pulse`), mg/dL per hour; meals per day and mean meal size from the action log; grams entered per day; IOB.
+Then training 1 minus training 0 per window, and beside each difference the SD that seed noise alone gives it (the
+two trainings' seed SDs over root 15, in quadrature).
+
+Written before any of it is read:
+
+- **Which difference is real.** A quantity counts as differing between trainings when the SD of its difference
+  across windows is at least twice its seed-noise SD.
+- **What carries the glucose difference.** Regress the glucose difference on the background-ICE and meal-ICE
+  differences, across windows (people resampled for the interval). (a) Background ICE alone explaining half or
+  more of the variance points at the network's per-person level, and the remedy to test is a per-person background
+  level set from the person's own record, the same for every training. (b) Meal ICE alone explaining half or more
+  points at the per-training meal calibration files (`size_person`, `hour_person`, `size_hour`), and the remedy is
+  to fit those to the same per-person target in each training. (c) Both together under 30%: the difference is in
+  how the generated person responds, not in how much ICE they produce, and neither remedy is worth a run.
+- **A check that the regression can return something.** Insulin delivered must rise with total ICE across windows
+  within one training (glucose is stationary, so ISF x insulin is close to mean ICE); if that slope is not near 1
+  the ICE columns are not what I think they are and nothing above is read.
+- The controller answers more ICE with more insulin, so glucose moves less than ICE does. The explained share is
+  therefore of the glucose difference that is left after the controller, which is the quantity coverage is scored on.
