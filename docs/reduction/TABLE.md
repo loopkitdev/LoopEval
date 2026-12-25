@@ -36,3 +36,6 @@ With a 12 h low brake (lesson 12), set point 140: generator TIR +4.2 / +3.8 at t
 +3.0 / +2.5 at equal t<70; additive 72.4 / 2.34 / 0.42 (gr 68.7 / 2.30 / 0.38), gap +3.5.
 Failure mode on the generator (fixed rate): 12–15 of 163 people lose more than 5 TIR, all under-dosed (high mean, few lows) —
 the TDD-rule correction factor is too weak for them. The person sets nothing but the safety limits.
+Every generator level and every count of people in this section is on one training (printed as training 0 / 1) and
+carries a per-person level error that more seeds do not show (docs/ice/LESSONS.md 368); the two trainings are two draws
+of each person, not two estimates of one.

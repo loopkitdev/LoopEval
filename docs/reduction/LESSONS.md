@@ -2109,3 +2109,25 @@ sibling directory leaves every downstream script reading the old files without a
      `low_response_trigger.json`, dated Dec 14 against a Dec 11 trace. I looked at four file dates in a sorted listing and
      read "unchanged"; the one that had changed was not among the four printed.
    - **And** run every compared arm fresh in one job, the flat arm included, which is what protected this experiment.
+
+61. **On the generator, Loop Adaptive's gain over current Loop moves with where the training places the person's glucose,
+   and a Loop arm's gain does not (2026-12-25, project's question after docs/ice/LESSONS.md 368; not yet seen by review).**
+   163 donors, own entries, grid point g 1.00 in both trainings (no placement), one seed per training, job 878's
+   corrected rows. x = current Loop mean glucose on training 0 minus training 1 (SD 6.7 mg/dL, cohort mean -0.09).
+   - **Slope of (arm minus current Loop TIR, training 0 minus 1) on x:** Loop Adaptive +0.246 TIR per mg/dL
+     [+0.153, +0.344], r +0.48; gr2 + slow RC at needs 1.00 +0.048 [-0.008, +0.111]; gr2 +0.015. Loop Adaptive minus
+     gr2 + slow RC: +0.199 [+0.117, +0.286]. The Loop arms are the control for current Loop's noise sitting on both axes.
+   - **Why, and it is not the misfit I guessed.** I expected the fixed field-record scale to fit one training's body
+     worse. What the rows show is that Loop Adaptive holds its own level: its mean glucose follows 23 % of the
+     difference between trainings [15, 30], gr2 + slow RC 85 %, gr2 93 %. So the Loop arms carry the training's level
+     error on both sides of a difference and Loop Adaptive carries it on one.
+   - **t<70:** Loop Adaptive's own t<70 does not move with x (-0.0025 per mg/dL [-0.020, +0.015]); current Loop's does
+     (-0.080). The guard compares the two, so the largest g that holds it is set by current Loop's level on that
+     training (0.866 against 0.820).
+   - **The published +3.01 against +1.81 is mostly the statistic.** At the same g 1.00 the median of per-person gains
+     is +2.58 on both trainings and the mean +5.31 / +5.46; the difference of cohort medians, which is what E84 prints,
+     is +3.71 / +2.62, because current Loop's cohort median is 77.84 / 78.92 while Loop Adaptive's is 81.55 / 81.53.
+   - **Thirds by |x|:** mean gain +3.96 (agree most) / +5.97 / +6.25 (agree least); least minus most +2.30
+     [-0.36, +5.04], includes zero. I had written "least-agreeing gain less" beforehand; wrong direction.
+   - **Not separated:** one seed per training, so x is training plus seed.
+   - `runs/2026-12-25-adaptive-gen-training-fit/` (`EXPECTED.md` written first, `fit.py`, `fit.txt`).
