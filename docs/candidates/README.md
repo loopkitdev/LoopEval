@@ -6437,7 +6437,7 @@ current Loop's weighted t<70 on its own g grid, with no extrapolation.
   and x305.
 - **Decision.** Not adopted. Lesson 30 (gr's guard + runway values) stands. Stop and partial are not run.
 - **Same run, measured stress row.** With the full group at equal t<70 inside the grid (g 1.300; E78's grid stopped at 1.20),
-  per-person Loop Adaptive's stress case is 73.63 against current Loop's 65.94 (+7.69). t<54 is 0.513 against 0.455.
+  per-person Loop Adaptive's stress case is 73.63 against current Loop's 65.94 (+7.69). t<54 is 0.513 against 0.455. *(Noted 2026-12-25, adaptive: this row pools groups replayed on two versions of a body input. The stop and partial groups are on the low-response trigger files as they stood on 2026-12-11 (job 722), the full group, arm and reference both, on those refit 2026-12-14 (job 782). Inside each group arm and reference share files. Size of the refit on the baseline: under 0.02 weighted mean TIR and 0.01 t<70, about 1 TIR on the worst donor.)*
   - Stop and partial come from E78, full from 782.
   - The full group's 5.03 % newly over 4 % is just over the 5 % guard; the extrapolated estimate was 5.4 %.
   - At g 1.20 the full group holds the guard at 2.7 % with t<70 below current Loop's, for +7.16.
