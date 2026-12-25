@@ -8957,3 +8957,152 @@ detector is not. The generator's kernel never carried a clock term, so nothing i
 
 One-line check: run the statistic at a level where the mechanism is absent, on the FIELD, before pricing it
 against any null. It was three runs of an existing script with `--thr`.
+
+### 370. Where two trainings of one recipe disagree about a person: registered before the numbers
+
+368 left this: two trainings' 15-seed window means of glucose differ with an SD of 13.9 mg/dL across windows where
+seeds give 2.9, and the difference repeats for the same person. Coverage of the field by one training's band cannot
+reach 80% while that stands, whatever the bias. The diagnostic uses only stored runs (jobs 810 + 811, trainings 0
+and 1, seeds 0-14, 340 windows; `runs/2026-12-25-ice-trainings/tdiff.py`), no new generation.
+
+Per window and training, the 15-seed mean of: glucose (field clean mask); background ICE (`bgice`) and meal-pulse
+ICE (`pulse`), mg/dL per hour; meals per day and mean meal size from the action log; grams entered per day; IOB.
+Then training 1 minus training 0 per window, and beside each difference the SD that seed noise alone gives it (the
+two trainings' seed SDs over root 15, in quadrature).
+
+Written before any of it is read:
+
+- **Which difference is real.** A quantity counts as differing between trainings when the SD of its difference
+  across windows is at least twice its seed-noise SD.
+- **What carries the glucose difference.** Regress the glucose difference on the background-ICE and meal-ICE
+  differences, across windows (people resampled for the interval). (a) Background ICE alone explaining half or
+  more of the variance points at the network's per-person level, and the remedy to test is a per-person background
+  level set from the person's own record, the same for every training. (b) Meal ICE alone explaining half or more
+  points at the per-training meal calibration files (`size_person`, `hour_person`, `size_hour`), and the remedy is
+  to fit those to the same per-person target in each training. (c) Both together under 30%: the difference is in
+  how the generated person responds, not in how much ICE they produce, and neither remedy is worth a run.
+- **A check that the regression can return something.** Insulin delivered must rise with total ICE across windows
+  within one training (glucose is stationary, so ISF x insulin is close to mean ICE); if that slope is not near 1
+  the ICE columns are not what I think they are and nothing above is read.
+- The controller answers more ICE with more insulin, so glucose moves less than ICE does. The explained share is
+  therefore of the glucose difference that is left after the controller, which is the quantity coverage is scored on.
+
+**Result (2026-12-25; `tdiff.py`, `tread.py`, `tpred.py`, `tnight.py` and their logs in the run directory; 340
+windows, 267 people; nobody has re-derived it).**
+
+| training 1 minus training 0, 15-seed window means | SD across windows | SD seed noise gives | ratio | same person's two windows, r (55 people) |
+|---|---|---|---|---|
+| mean glucose, mg/dL | 13.9 | 2.9 | 4.8 | +0.86 |
+| time below 70, points | 2.96 | 0.54 | 5.5 | +0.93 |
+| background ICE, mg/dL per h (level 35.6) | 8.3 | 1.6 | 5.2 | +0.92 |
+| meal-pulse ICE, mg/dL per h (level 31.6) | 3.0 | 1.2 | 2.6 | +0.91 |
+| meals per day / mean meal size, g | 0.50 / 2.1 | 0.20 / 0.75 | 2.5 / 2.8 | +0.88 / +0.94 |
+| IOB, U | 0.33 | 0.08 | 4.1 | +0.92 |
+
+- **Bar (a) is met.** The background-ICE difference alone explains 70% [61, 80] of the variance of the glucose
+  difference (1.41 mg/dL per mg/dL/h); the meal-pulse difference alone 22% [13, 32] and adds 1 point beside the
+  background. For time below 70 the background explains 32% [19, 43] and for TIR 40% [22, 54]. The two trainings
+  give the same person a background level that differs by 23% of its size, and partly trade it against meals (r
+  -0.47 between the two differences).
+- **The check.** IOB ratio on total-ICE ratio between trainings: slope 0.75, r +0.99. I wrote "near 1" and had
+  forgotten the plant's gain: insulin away from the typical rate acts at 1.25, so the expected slope is 0.8. The
+  columns are what I took them for.
+- **The remedy I registered for (a) is predicted not to help, so it gets no run.** Shifting each training's runs by
+  1.41 x (field mean ICE minus that training's generated mean ICE) leaves the gap to the field's mean glucose no
+  smaller: SD of generated minus field 13.7 -> 14.3 (training 0) and 17.1 -> 15.1 (training 1) with the target taken
+  from the scored window itself, and 13.2 -> 16.8, 16.9 -> 17.8 with it taken from the prior 28 days; coverage of
+  the field mean 56 -> 52 / 42 and 46 -> 48 / 38. With a target both sides measure alike and that holds little
+  meal (mean ICE at local hours 01-06): 13.7 -> 14.0 and 17.1 -> 16.1 in the window, worse from the prior 28 days.
+  A coefficient chosen after the fact (0.5) gets 13.7 -> 12.8 in sample and nothing out of it.
+- **Why: the trainings differ from each other in how much ICE the person produces; the field differs from both in
+  something else.** The generated-minus-field gap in mean ICE (SD about 10 mg/dL/h, night or day) correlates +0.35
+  to +0.55 with the glucose gap, and night and day ICE gaps together explain 21% and 32% of it, against 70% between
+  trainings. And the target itself moves: the field's mean ICE in a 13-day window differs from the same person's
+  prior 28 days with an SD of 8.3 mg/dL/h, which at 1.41 is 12 mg/dL, the size of the error it would be correcting.
+- **How much of the gap to the field is the training.** Covariance of the two trainings' glucose gaps to the field
+  is 145 (r +0.62), so the part specific to a training has variance 39 for training 0 (SD 6) and 143 for training 1
+  (SD 12). The average of the two trainings sits 13.9 from the field, no closer than training 0 alone. Removing
+  every training-specific part would leave about 12, where the field's own window against its prior 28 days is
+  10.4. So training disagreement is real and worth a third of training 1's miss, and it is not what stands between
+  the generator and 80% coverage: the larger part is shared by both trainings and is not an ICE budget.
+
+**What this changes.** "Trainings agree about a person" is a fair target and background level is the handle for it,
+but not by calibrating to the person's field ICE. The shared part is next: the same person, same settings, similar
+ICE and insulin totals, and a mean glucose 13 mg/dL off in either direction. In a closed loop the totals are tied
+together (r +0.99), so the level is set by what the controller and the person do around the target, not by the
+budget; the place to look is the per-person response, not the per-person level.
+
+One-line check for this kind of remedy: before running a calibration, apply it as a linear shift to the stored runs
+with a coefficient taken from somewhere that never saw the target, and print the gap before and after. Four cheap
+tables here said no to a run of several hours.
+
+**Review re-derived 370** from the per-seed table with its own code, unit person
+(`runs/2026-12-25-review-ice-trainings/`; the generator outputs were not re-read, so how `tdiff.py` builds the
+columns is unchecked, and the prior-28-day and night targets were not checked). Corrections to the reading above:
+
+- *The 70% holds* (0.70 [0.62, 0.80], slope 1.41 [1.25, 1.56]). *The slope belongs to the between-training axis
+  only:* glucose on background ICE is +0.74 / +0.62 across seeds within a window, +0.07 / +0.17 across windows
+  within one training, +0.34 on total ICE across field windows. It is not what a unit of ICE does to glucose.
+- *The "no" is not a dead method.* With training 1 standing in as the field for training 0, the same shift takes
+  the gap from 13.9 to 9.1 and coverage from 57% to 82%. Against the real field, a linear shift at ANY coefficient
+  gets at most 13.7 -> 12.3 (c = 0.64) and 17.1 -> 14.2 (c = 0.91), in sample. That is the statement to keep, not
+  only the 1.41 row. What a real per-person offset would do is untestable from stored runs.
+- *Shared against specific.* Review gets specific variances 43 [10, 74] and 149 [90, 230] (mine 39 and 143; the
+  difference is unexplained) against a shared 145 [101, 200]. "Most of the miss is shared" is true of training 0
+  and not of training 1, where the two are equal. My "a third of training 1's miss" was in SD; in variance it is half.
+- **My last paragraph is withdrawn.** For the 55 people with two windows, the shared miss (the two-training average
+  gap to the field) correlates +0.25 [-0.04, +0.54] between their windows, where the between-training difference
+  correlates +0.86 and the field's own mean glucose +0.83. The shared miss is mostly the window, not the person, so
+  "look at the per-person response" has no support here: a per-person anything can reach only the part that repeats.
+  The same people's two field windows differ with an SD of 14.5 mg/dL.
+
+Check I skipped: before calling a miss a trait of the person, correlate it between the person's two windows. The
+column was in the table.
+
+### 371. The miss that both trainings share is the window: between a person's two windows the generator moves glucose with their settings, and the field moves with their insulin need
+
+After review showed the shared miss of 370 does not repeat for the person. Stored runs only
+(`runs/2026-12-25-ice-trainings/`: `twin.log`, `thalf.py`, `tsett.log`); nobody has re-derived it. The 55 people
+with two scored windows, a median of 37 days apart (15 to 89), later window minus earlier.
+
+- **The size of the change is right and its direction is not.** Mean glucose, SD of the difference between the two
+  windows: field 14.5 mg/dL; one generated run per window 14.3 and 14.5 (trainings 0, 1). But the generated
+  difference is 11.2 and 11.9 of fixed, seed-independent shift plus seed noise (6.3 per run), the two trainings
+  agree on the shift (r +0.86), and it correlates +0.33 and +0.34 with what the field did.
+- **What the fixed shift is.** Regressed on the change in the person's settings between the windows (log basal, log
+  ISF, log carb ratio, target): generated R2 0.70 and 0.55 (+10% basal moves glucose -3.4 and -2.7 mg/dL, +10% carb
+  ratio +2.4 and +2.7); field R2 0.26 (-1.5 and -0.5). The field coefficients are not causal: people edit settings
+  because their need moved.
+- **What moved in the field.** IOB changed between the windows with an SD of 16% and mean ICE with it (r +0.98);
+  more insulin went with HIGHER glucose (r +0.35). In the generator IOB changed by 9%, generated ICE followed
+  about half of the field's ICE change (SD 6.7 against 12.7 mg/dL/h, r +0.67), and more insulin went with LOWER
+  glucose (r -0.56). The generated person has nearly the same need in both windows and answers the new settings;
+  the real person's need drifted and the settings followed it part of the way.
+- **A hypothesis this removed, with its bar written in the script first:** that the band is too narrow because the
+  production runs carry no slow state. Inside a window (251 windows with enough complete days) the generated
+  difference between days 1-6 and days 8-13 has an SD 1.29 [1.02, 1.54] and 1.07 [0.95, 1.20] times the field's,
+  and the SD of daily means is 16.0 against 14.5. Bar was below 0.85 for "missing"; it is not missing at the scale
+  of a week. The day-scale excess of 247 is still there.
+
+**Reading, with its limits.** 55 pairs, all of them people who edited settings twice, so their drift in need is
+likely larger than a random person's. For coverage it says: within a window the seeds are wide enough; across a
+month the real person's need moves by an amount the generator's person does not, and the seeds do not stand in for
+it. Residual field change after its settings fit is 12.5 mg/dL between windows (8.8 per window) against 6.3 of
+seed SD. The same thing is the change bar's problem seen from the other side: a settings edit in the field arrives
+together with the change in need that prompted it (197, 144).
+
+**Not done, and what would test it:** a need level per window, drawn (to widen the band honestly) or enrolled (to
+aim it), is the model change this points at. 370 already says a linear shift toward the window's own field ICE
+buys at most 13.7 -> 12.3 in sample, and 144 that enrolling the level on the pre window fixed level and added
+lows; so the cheap versions have been priced and are small. No run until there is a version with a predicted gain
+worth one.
+
+**Review on 371** (`runs/2026-12-25-review-ice-trainings/own371.txt`, own code on the per-seed table, 55 people).
+Re-derived: the SDs (field 14.5; one run each 14.0 / 14.3; 15-seed means 11.2 / 11.9) and r +0.86 between the two
+trainings' changes. **The solid result is the opposite sign on insulin:** IOB change against glucose change, in
+units, field +0.36 [-0.00, +0.59], generator -0.61 [-0.79, -0.29] and -0.67 [-0.84, -0.36]. **The correlation with
+the field's change is weak:** +0.33 [-0.05, +0.64] and +0.34 [+0.05, +0.64]; read it as "about a third, possibly
+none", not to two digits. Not re-derived: the settings regression and the halves test. For the regression (four
+terms, 55 rows) the share that survives leaving each person out is 0.65 and 0.47 for the generator and 0.10 for the
+field (`tsett_loo.log`), against the 0.70, 0.55 and 0.26 printed above. Every pair has a settings edit between its
+windows by construction, so this measures the generator's settings-driven change where settings changes are largest.
