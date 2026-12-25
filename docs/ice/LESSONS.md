@@ -8986,3 +8986,52 @@ Written before any of it is read:
   the ICE columns are not what I think they are and nothing above is read.
 - The controller answers more ICE with more insulin, so glucose moves less than ICE does. The explained share is
   therefore of the glucose difference that is left after the controller, which is the quantity coverage is scored on.
+
+**Result (2026-12-25; `tdiff.py`, `tread.py`, `tpred.py`, `tnight.py` and their logs in the run directory; 340
+windows, 267 people; nobody has re-derived it).**
+
+| training 1 minus training 0, 15-seed window means | SD across windows | SD seed noise gives | ratio | same person's two windows, r (55 people) |
+|---|---|---|---|---|
+| mean glucose, mg/dL | 13.9 | 2.9 | 4.8 | +0.86 |
+| time below 70, points | 2.96 | 0.54 | 5.5 | +0.93 |
+| background ICE, mg/dL per h (level 35.6) | 8.3 | 1.6 | 5.2 | +0.92 |
+| meal-pulse ICE, mg/dL per h (level 31.6) | 3.0 | 1.2 | 2.6 | +0.91 |
+| meals per day / mean meal size, g | 0.50 / 2.1 | 0.20 / 0.75 | 2.5 / 2.8 | +0.88 / +0.94 |
+| IOB, U | 0.33 | 0.08 | 4.1 | +0.92 |
+
+- **Bar (a) is met.** The background-ICE difference alone explains 70% [61, 80] of the variance of the glucose
+  difference (1.41 mg/dL per mg/dL/h); the meal-pulse difference alone 22% [13, 32] and adds 1 point beside the
+  background. For time below 70 the background explains 32% [19, 43] and for TIR 40% [22, 54]. The two trainings
+  give the same person a background level that differs by 23% of its size, and partly trade it against meals (r
+  -0.47 between the two differences).
+- **The check.** IOB ratio on total-ICE ratio between trainings: slope 0.75, r +0.99. I wrote "near 1" and had
+  forgotten the plant's gain: insulin away from the typical rate acts at 1.25, so the expected slope is 0.8. The
+  columns are what I took them for.
+- **The remedy I registered for (a) is predicted not to help, so it gets no run.** Shifting each training's runs by
+  1.41 x (field mean ICE minus that training's generated mean ICE) leaves the gap to the field's mean glucose no
+  smaller: SD of generated minus field 13.7 -> 14.3 (training 0) and 17.1 -> 15.1 (training 1) with the target taken
+  from the scored window itself, and 13.2 -> 16.8, 16.9 -> 17.8 with it taken from the prior 28 days; coverage of
+  the field mean 56 -> 52 / 42 and 46 -> 48 / 38. With a target both sides measure alike and that holds little
+  meal (mean ICE at local hours 01-06): 13.7 -> 14.0 and 17.1 -> 16.1 in the window, worse from the prior 28 days.
+  A coefficient chosen after the fact (0.5) gets 13.7 -> 12.8 in sample and nothing out of it.
+- **Why: the trainings differ from each other in how much ICE the person produces; the field differs from both in
+  something else.** The generated-minus-field gap in mean ICE (SD about 10 mg/dL/h, night or day) correlates +0.35
+  to +0.55 with the glucose gap, and night and day ICE gaps together explain 21% and 32% of it, against 70% between
+  trainings. And the target itself moves: the field's mean ICE in a 13-day window differs from the same person's
+  prior 28 days with an SD of 8.3 mg/dL/h, which at 1.41 is 12 mg/dL, the size of the error it would be correcting.
+- **How much of the gap to the field is the training.** Covariance of the two trainings' glucose gaps to the field
+  is 145 (r +0.62), so the part specific to a training has variance 39 for training 0 (SD 6) and 143 for training 1
+  (SD 12). The average of the two trainings sits 13.9 from the field, no closer than training 0 alone. Removing
+  every training-specific part would leave about 12, where the field's own window against its prior 28 days is
+  10.4. So training disagreement is real and worth a third of training 1's miss, and it is not what stands between
+  the generator and 80% coverage: the larger part is shared by both trainings and is not an ICE budget.
+
+**What this changes.** "Trainings agree about a person" is a fair target and background level is the handle for it,
+but not by calibrating to the person's field ICE. The shared part is next: the same person, same settings, similar
+ICE and insulin totals, and a mean glucose 13 mg/dL off in either direction. In a closed loop the totals are tied
+together (r +0.99), so the level is set by what the controller and the person do around the target, not by the
+budget; the place to look is the per-person response, not the per-person level.
+
+One-line check for this kind of remedy: before running a calibration, apply it as a linear shift to the stored runs
+with a coefficient taken from somewhere that never saw the target, and print the gap before and after. Four cheap
+tables here said no to a run of several hours.
