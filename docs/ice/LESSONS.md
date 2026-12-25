@@ -8924,3 +8924,36 @@ corrected the reading:
 - Two trainings cannot say how wide the between-training spread is in general.
 
 `docs/ice/TARGETS.md` now carries the per-training figures.
+
+### 369. The day-night gap in "detected low defense" (343, 345) is the same size at a crossing of 130, where no low defense is expected. Withdrawn as a finding about low defense
+
+Asked by project after the same control removed replay's and review's night term (TIDEPOOL-364). Same detector,
+same donors, same blocks as 343/345 (`defended_ice`: ICE reaches typical + 60 in the hour after a downward
+crossing; night 00-05, day 08-20; pilot v32, 204 donors; `runs/2026-12-21-ice-lowdepth/clock_ctl.py`), moved to
+crossings where nobody is defending a low. The crossing-of-70 row was reproduced first (0.863 / 0.560, as published).
+
+| downward crossing of | field day | field night | day - night | generator (clock-flat kernel) day / night | day - night |
+|---|---|---|---|---|---|
+| 70 | 0.863 | 0.560 | +0.303 | 0.791 / 0.756 | +0.035 |
+| 110 | 0.626 | 0.301 | +0.325 | | |
+| 130 | 0.592 | 0.315 | +0.277 | 0.447 / 0.271 | +0.176 |
+| 150 | 0.591 | 0.367 | +0.224 | | |
+
+Field gap at 70 minus gap at 130: **+0.026 [-0.010, +0.062]** (donor bootstrap); minus the gap at 110, -0.022
+[-0.055, +0.012]. The bar is met after 59% of daytime falls through 130. The detector reads daytime ICE, which is
+mostly meals, at every level; the part specific to being near 70 is +0.271 by day and +0.245 by night.
+
+**What went wrong in 343 and 345.** The floor was the generator, whose low kernel fires on every crossing of 70 at
+any hour. That saturates its detected share at 70 (0.79 / 0.76) and hides the meal clock it shows at 130 (+0.176).
+So "field minus generator" at 70 was the field's ordinary day-night difference in ICE set against a floor that
+could not show one there. A null that lacks the mechanism under test is the right floor only if it still carries
+everything else the detector responds to at that event; mine did not. Conditioning on fall rate (345) could not
+catch it: the confound is the clock's own, not the covariate's.
+
+**What is and is not left.** On the additive scale nothing: the increment from 130 to 70 is the same by day and by
+night. On the odds scale the day increment is larger (odds x4.3 against x2.8), so the question is not closed in
+the other direction either; a claim either way needs a response measure that is zero away from lows, which this
+detector is not. The generator's kernel never carried a clock term, so nothing is removed from the plant.
+
+One-line check: run the statistic at a level where the mechanism is absent, on the FIELD, before pricing it
+against any null. It was three runs of an existing script with `--thr`.
