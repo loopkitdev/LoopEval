@@ -2076,3 +2076,21 @@ sibling directory leaves every downstream script reading the old files without a
     Every announce group holds its own t<70 against its own current Loop here (1.48 → 1.45, 1.61 → 1.60, 2.97 → 2.15), so
     unlike the per-regime allowances of 59d this case does not pass by netting. Read only the own-meals rows as carrying
     the finding: the other groups' low bins hold 16, 7, 7 and 33 donors.
+
+59h. **Review's re-derivation of 59f and 59g (2026-12-25, `runs/2026-12-25-review-why-tight/sel.txt`): figures hold, three
+    wordings of mine do not.**
+   - **Gain optimism is a resolution, not a point value.** Review's own 600 splits give +0.043 (standard error 0.042),
+     +0.011 and +0.006 where I printed −0.002, −0.036 and −0.004; one split scatters by 1.0 TIR (1.9 at 145 donors). The
+     statement is "under about 0.1 TIR on halves, under about 0.2 at 145 donors". I quoted three decimals of a quantity
+     whose standard error I had not printed. Back-off reproduces: 94.0 % and 99.2 % against my 93.6 and 99.3. The rates
+     say how the placement transfers to another draw of the same replay, not to the field.
+   - **"The loss below 140 lives in the people who enter their meals" is accounting, not a difference.** They carry 112 %
+     of that loss at 76 % of the below-140 weight; own meals minus the other two groups is −1.49 [−3.32, +0.35]. Most
+     people below 140 enter their meals; nothing shows entering causes the loss. The enters-half cell under 125 moves from
+     −0.82 to −0.09 on one donor.
+   - **"Does not pass by netting" is true across announce groups and false across glucose levels.** Inside every announce
+     group the 159-and-over bin's t<70 rises clear of zero (+0.18, +0.23, +0.25; t<54 +0.07 to +0.09), covered by the
+     low-running people's falls, the same shape as the central case. The no-entry and half groups hold by only 0.02 to 0.03.
+   - **Check.** Before saying an effect "lives in" a subgroup, print that subgroup's share of the weight beside its share
+     of the effect, and the difference between subgroups with its interval. Before saying a guard holds without netting,
+     name the axis, and check the other axis.
