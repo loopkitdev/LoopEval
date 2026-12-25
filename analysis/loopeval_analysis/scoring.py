@@ -189,6 +189,47 @@ KNOWN_BODY_CAVEATS = {
 }
 
 
+def inputs_fingerprint(trace: dict) -> dict:
+    """Three columns naming what produced a trace: `inputs_sha` (12 hex chars over every input file's
+    content hash, by file name), `binary_sha` (12 chars) and `host`. Empty strings when the trace has
+    no `inputs` field (builds before 205bd32a), so a frame mixing old and new traces shows it.
+
+    Two arms of one comparison should share all three unless the comparison is about an input file;
+    `inputs_diff` then says which files differ."""
+    import hashlib
+    i = trace.get("inputs") or {}
+    if not i:
+        return {"inputs_sha": "", "binary_sha": "", "host": ""}
+    files = {**{f"dir:{k}": v for k, v in (i.get("dataDirFiles") or {}).items()},
+             **{f"arg:{k.rsplit('/', 1)[-1]}": v for k, v in (i.get("argFiles") or {}).items()}}
+    blob = "\n".join(f"{k} {v}" for k, v in sorted(files.items()))
+    return {"inputs_sha": hashlib.sha256(blob.encode()).hexdigest()[:12],
+            "binary_sha": (i.get("binarySha256") or "")[:12], "host": i.get("host") or ""}
+
+
+def inputs_diff(a: dict, b: dict) -> "list[str]":
+    """What differs between the `inputs` of two traces (pass the trace dicts): one line per input
+    file whose content differs or that only one run read, plus `binary` and `host` when they differ.
+    Empty list = same inputs, binary and machine. Raises if either trace has no `inputs` field: "no
+    difference found" must not be what an unstamped trace returns.
+
+    Files are matched by NAME (data-dir files by file name, command-line files by base name), so
+    two arms reading same-named files from different directories are compared by content, which is
+    the case that matters: a pool re-exported in place, or a per-arm shadow directory."""
+    ia, ib = a.get("inputs"), b.get("inputs")
+    if not ia or not ib:
+        raise ValueError("trace has no `inputs` field (built before 205bd32a): cannot compare inputs")
+    def flat(i):
+        return {**{f"dir:{k}": v for k, v in (i.get("dataDirFiles") or {}).items()},
+                **{f"arg:{k.rsplit('/', 1)[-1]}": v for k, v in (i.get("argFiles") or {}).items()}}
+    fa, fb = flat(ia), flat(ib)
+    out = [f"{k}: {'differs' if k in fa and k in fb else ('only in first' if k in fa else 'only in second')}"
+           for k in sorted(set(fa) | set(fb)) if fa.get(k) != fb.get(k)]
+    if ia.get("binarySha256") != ib.get("binarySha256"): out.append("binary: differs")
+    if ia.get("host") != ib.get("host"): out.append(f"host: {ia.get('host')} vs {ib.get('host')}")
+    return out
+
+
 def score_counterfactual(trace_path: str,
                          outages_csv: Optional[str] = None,
                          cgm_gaps_csv: Optional[str] = None,
@@ -245,6 +286,9 @@ def score_counterfactual(trace_path: str,
     c = pd.DataFrame(t["counter"])
     c["t"] = pd.to_datetime(c["t"]).dt.tz_convert(tz)
     bg = c.set_index("t")["bg"].dropna()
+    # A decision time recorded twice gives two steps with one timestamp (1 of 7,892 on one person's
+    # month, 2026-12-25). Scored once; before this the 54-crossing reindex below raised on it.
+    bg = bg[~bg.index.duplicated()]
     cf = pd.to_datetime(t["intervalStart"]).tz_convert(tz) + pd.Timedelta(hours=burnin_hours)
     bg = bg.loc[bg.index >= cf]
 
@@ -270,6 +314,10 @@ def score_counterfactual(trace_path: str,
     if caveat:
         st["low_response_caveat"] = caveat
 
+    # WHAT WENT IN, as columns for the same reason `low_response` is one: two arms that differ in an
+    # input nobody meant to change score as a result. Absent on traces from builds before 205bd32a.
+    st.update(inputs_fingerprint(t))
+
     # IOB-at-crossing-54 danger metric (reads the sim's per-step candidateIOB).
     preds = t.get("predictions")
     if preds:
@@ -277,6 +325,7 @@ def score_counterfactual(trace_path: str,
         if "candidateIOB" in p.columns and "t" in p.columns:
             p["t"] = pd.to_datetime(p["t"]).dt.tz_convert(tz)
             iob = p.dropna(subset=["t"]).set_index("t")["candidateIOB"]
+            iob = iob[~iob.index.duplicated()]
             st.update(crossing_iob_stats(bg, iob, threshold=54.0, exclude=excl))
     return st
 
