@@ -2111,7 +2111,7 @@ sibling directory leaves every downstream script reading the old files without a
    - **And** run every compared arm fresh in one job, the flat arm included, which is what protected this experiment.
 
 61. **On the generator, Loop Adaptive's gain over current Loop moves with where the training places the person's glucose,
-   and a Loop arm's gain does not (2026-12-25, project's question after docs/ice/LESSONS.md 368; not yet seen by review).**
+   and a Loop arm's gain does not (2026-12-25, project's question after docs/ice/LESSONS.md 368; review re-derived it, `runs/2026-12-25-review-gen-training/`).**
    163 donors, own entries, grid point g 1.00 in both trainings (no placement), one seed per training, job 878's
    corrected rows. x = current Loop mean glucose on training 0 minus training 1 (SD 6.7 mg/dL, cohort mean -0.09).
    - **Slope of (arm minus current Loop TIR, training 0 minus 1) on x:** Loop Adaptive +0.246 TIR per mg/dL
@@ -2124,9 +2124,19 @@ sibling directory leaves every downstream script reading the old files without a
    - **t<70:** Loop Adaptive's own t<70 does not move with x (-0.0025 per mg/dL [-0.020, +0.015]); current Loop's does
      (-0.080). The guard compares the two, so the largest g that holds it is set by current Loop's level on that
      training (0.866 against 0.820).
-   - **The published +3.01 against +1.81 is mostly the statistic.** At the same g 1.00 the median of per-person gains
-     is +2.58 on both trainings and the mean +5.31 / +5.46; the difference of cohort medians, which is what E84 prints,
-     is +3.71 / +2.62, because current Loop's cohort median is 77.84 / 78.92 while Loop Adaptive's is 81.55 / 81.53.
+   - **The published +3.01 against +1.81 is not resolved, under either statistic (review's correction; I had written
+     "mostly the statistic" from one grid point).** At g 1.00 the median of per-person gains is +2.58 on both
+     trainings while the difference of cohort medians is +3.71 / +2.62. But at the placed g (0.866 / 0.820) the
+     per-person median is +2.34 / +1.52, so +0.82 [-0.14, +1.36] of the +1.20 [-0.64, +2.79] remains, and +0.60 at a
+     common g 0.80. Paired across people every training-0-minus-1 interval contains zero; the cohort-median form is
+     the noisier (interval width 3.4 against 1.5). What holds at every g: current Loop's cohort median carries the
+     cohort-median spread (-1.07 [-2.5, +0.4]), Loop Adaptive's moves +0.13 or less.
+     **Check: a statement about a statistic made at one dial setting is repeated at the setting the published figure
+     uses before it is written down** (here: g 1.00 gave +0.00, the placed g +0.82).
+   - **Review re-derived the mechanism (own code):** slope +0.230 reproduces; with the regressor taken from another
+     arm +0.258, instrumented +0.278 [+0.185, +0.382]; SD across people of the between-training level difference
+     3.18 for Loop Adaptive against 6.72 / 6.29 / 6.67, so at most 0.47. Worst person: Loop Adaptive's TIR gain
+     changes between trainings by -11.0 to +13.9 (SD 3.48) against a cohort gain near 2.5.
    - **Thirds by |x|:** mean gain +3.96 (agree most) / +5.97 / +6.25 (agree least); least minus most +2.30
      [-0.36, +5.04], includes zero. I had written "least-agreeing gain less" beforehand; wrong direction.
    - **Not separated:** one seed per training, so x is training plus seed.
