@@ -166,6 +166,12 @@ def run_case(name, bin_path, mode, outdir: Path):
     return name, trace, None, time.time() - t
 
 
+# Top-level trace fields that say where and with what a run was made (host, binary hash, input hashes),
+# not what it computed. They differ between every two builds by construction, so comparing them would
+# fail every check; a changed input shows up in the numbers.
+PROVENANCE = {"inputs"}
+
+
 def diff(a, b, path="", out=None, limit=8):
     """First `limit` differing leaves of two JSON values, and the largest numeric difference."""
     if out is None: out = dict(paths=[], n=0, maxabs=0.0, where="")
@@ -174,6 +180,7 @@ def diff(a, b, path="", out=None, limit=8):
         if len(out["paths"]) < limit: out["paths"].append(f"{path}: {str(a)[:60]} -> {str(b)[:60]}")
     elif isinstance(a, dict):
         for k in sorted(set(a) | set(b)):
+            if path == "" and k in PROVENANCE: continue
             if k not in a or k not in b:
                 out["n"] += 1
                 if len(out["paths"]) < limit: out["paths"].append(f"{path}/{k}: {'missing in new' if k not in b else 'new key'}")

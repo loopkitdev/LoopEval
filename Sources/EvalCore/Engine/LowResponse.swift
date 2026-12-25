@@ -273,6 +273,15 @@ final class LowResponseState {
     private var fieldNext = 0
     private var trigState: [(runMin: Double, pMax: Double)] = [(.infinity, 0), (.infinity, 0)]   // [counterfactual, field]
     private(set) var gated: [(t: Date, w: Double)] = []
+    /// What the body REMOVED on the recorded side, in mg/dL, one entry per step that removed any.
+    ///
+    /// The difference forms apply `mass(replayed glucose) - mass(recorded glucose)`: the first term goes
+    /// through `start` into `started`, the second was appended to `active` with a minus sign and left no
+    /// trace. So `started` alone is one term of a difference and is NOT what reached glucose: on a replay
+    /// at the person's own needs, four people showed 2,091 to 5,780 mg/dL in `started` over a month with
+    /// the replay sitting on the record (2026-12-25, TIDEPOOL-364). Net applied = `started` - `removed`.
+    /// Written by `remove(_:_:_:)` only, so the two ledgers cannot drift from `active`.
+    private(set) var removed: [(t: Date, mgdl: Double)] = []
     private var lastSevere: Date? = nil
 
     init(_ model: LowResponseModel) {
@@ -358,7 +367,7 @@ final class LowResponseState {
             }
             let a = mass(0, bg, trend), f = mass(1, fieldBg, fieldTrend)
             if a != 0 { start(t, a, 1) }
-            if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
+            if f != 0 { remove(t, f, 1); gated.append((t, f)) }
             return
         }
         if let cv = model.curve {
@@ -369,7 +378,7 @@ final class LowResponseState {
             let a = (bg < model.gateBg ? cv.at(lc, t, trend: trend) : 0) * dtH
             let f = (fieldBg.isFinite && fieldBg < model.gateBg ? cv.at(lf, t, trend: fieldTrend) : 0) * dtH
             if a != 0 { start(t, a, 1) }
-            if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
+            if f != 0 { remove(t, f, 1); gated.append((t, f)) }
             return
         }
         if let hg = model.hinge {
@@ -383,7 +392,7 @@ final class LowResponseState {
             let dtH = 5.0 / 60.0
             let a = rate(bg, trend, iob) * dtH, f = rate(fieldBg, fieldTrend, fieldIob) * dtH
             if a != 0 { start(t, a, 1) }
-            if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
+            if f != 0 { remove(t, f, 1); gated.append((t, f)) }
             return
         }
         if model.expected ?? false {
@@ -403,7 +412,7 @@ final class LowResponseState {
             if fieldBg.isFinite && fieldBg < model.gateBg {
                 let h = min(cap, hazard(bg: fieldBg, trend: fieldTrend, iobn: fieldIobn.isFinite ? fieldIobn : iobn,
                                         night: night, projected: PF))
-                active.append((t, -h * size(fieldBg), k)); gated.append((t, h * size(fieldBg)))
+                remove(t, h * size(fieldBg), k); gated.append((t, h * size(fieldBg)))
             }
             return
         }
@@ -416,7 +425,7 @@ final class LowResponseState {
                 let hF = fieldBg.isFinite ? hazard(bg: fieldBg, trend: fieldTrend, iobn: iobn, night: night) : e.hField
                 let w = bg.isFinite && hF > 0 ? min(1, hazard(bg: bg, trend: trend, iobn: iobn, night: night) / hF) : 1
                 gated.append((Date(timeIntervalSince1970: e.t), w))
-                if w < 1 { active.append((Date(timeIntervalSince1970: e.t), -(1 - w) * e.gcsf, 1)) }
+                if w < 1 { remove(Date(timeIntervalSince1970: e.t), (1 - w) * e.gcsf, 1) }
             }
         }
         guard model.addBack ?? true else { return }
@@ -435,6 +444,12 @@ final class LowResponseState {
     private func start(_ t: Date, _ amount: Double, _ factor: Double) {
         active.append((t, amount, factor))
         started.append((t, amount * factor))
+    }
+
+    /// The recorded-side counterpart of `start`: subtract `amount x factor` mg/dL and record it.
+    private func remove(_ t: Date, _ amount: Double, _ factor: Double) {
+        active.append((t, -amount, factor))
+        removed.append((t, amount * factor))
     }
 
     private func cumAt(_ sec: Double) -> Double {
