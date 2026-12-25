@@ -8508,3 +8508,377 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     faster, no response size fixes it and the cause is upstream in the body. **Fixed before the number
     exists:** the response reading needs the arm's median approach speed within 10% of the field's; faster
     than that and the depth is not the kernel's to answer for.
+
+358. **A per-donor input file that one machine did not have, and the test that says whether it reached
+    anything (2026-12-24).** frontier found, moving C83 to the remote box, that the box's `ice_v32` pool held
+    none of the donors' `full/<alias>/low_response_trigger.json`, where this Mac holds **205** of them. The
+    engine reads that file when it is there and **silently substitutes a POPULATION fit when it is not** --
+    one stderr line apart, the same output shape either way, and a count of donor directories matches on both
+    machines (207 here). So the two machines could run the same command on different bodies with nothing
+    downstream saying so.
+
+    **Counts, reconciled, because three different numbers were in the thread:** 207 donor directories, 206
+    `steps/` parquets, **205 trigger files** on the Mac and 0 on the box; replay's independent count agreed at
+    205. frontier's "189 files" is the count of donors that actually *run* (`r2_multipliers.csv` ∩ the
+    checkpoint's people ∩ the pool), not a file count. Two donors have no file on either machine and get the
+    population trigger everywhere, which is not a gap.
+
+    **The question is whether it reaches anything under `--external-plant`, and it was answered by removing
+    it, not by reading the code.** The code says it cannot: the body is built only when
+    `candidateCounterfactual && externalPlant == nil && !decisionTimeReplay` (`SimulateCommand.swift:857`).
+    That reading is the weaker evidence here and is not what this entry rests on.
+
+    **The instrument, proven able to fail before it was trusted.** A deliberately corrupt
+    `low_response_trigger.json` makes any run that *opens* it die loudly -- the decode is
+    `try JSONDecoder().decode(...)`, not a tolerant read. Direct engine run on i001, counterfactual, no
+    external plant:
+
+    | trigger file | result |
+    |---|---|
+    | corrupt | **exit 1**, `DecodingError.dataCorrupted` |
+    | the real one | `Low response: person trigger 53.5 mg/dL, size 41.6 mg/dL` |
+    | absent (the box's state) | `Low response: population trigger (no low_response_trigger.json in the export...)` |
+
+    All three states are distinguishable, and two of them are distinguishable *loudly*. Only then is a null
+    worth anything.
+
+    **The measurement.** Two donors (i001, i002), mu training 0, arm gr2, the real 28-day rollout through
+    `gen.py` -- three pools differing in that one file per donor and nothing else (full symlink views of the
+    pool, so the donor set and every other input are identical):
+
+    | pool | rollout parquet |
+    |---|---|
+    | the real pool, run twice | **byte-identical to itself** (the determinism control, without which the rest means nothing) |
+    | file absent | **byte-identical to the real pool** |
+    | file corrupt | **byte-identical to the real pool** |
+
+    The corrupt leg completing *at all* is the finding: a run that opened the file could not have finished.
+    So the file reaches nothing under `--external-plant`, and **no generator run on either machine was
+    affected** -- every ice arm goes through an external plant, the measured-ICE replay arm included
+    (`gen.py:180`, and `change_run.py:166`, where the anchor is `plant --mode replay`). A run of mine that
+    dropped `--external-plant` would be affected, and the replay pools are where it bites: there the engine
+    owns glucose and the body is live. replay checked those and found them equal on both machines (rep_v33
+    159/159, ice_v35 206/206, ice_x35 448/448, ice_e35 478/478, cycle_v35 66/66, hashes identical).
+
+    **The check that would have caught it, and now does.** Pools were synced between machines by hand, with
+    nothing comparing the result, so "the pool is there" was read as "the pool is the same". `scripts/pool_manifest.py
+    write <pool>` on each machine and `diff a.tsv b.tsv` between them names every file one side lacks and
+    exits non-zero, so it can gate a batch; the known-answer test is to remove a file you can name and confirm
+    the diff names it (it printed exactly the two removed trigger files out of 3,193). The cheap version in a
+    run's output is one line: `Low response: person trigger ...` against `population trigger ...` -- a run that
+    printed the population line for a donor who has a fitted file used a different body.
+
+### 359. `rsync -a` over a pool whose `full/` is a symlink copies nothing and exits 0
+
+Closing out 358's one open item -- putting the 205 `low_response_trigger.json` files into the simbox copy
+of the `ice_v32` pool once the box was free -- the first attempt copied **nothing** and reported success.
+On the Mac, `~/.loop-eval/ice_v32/full` is a symlink to `~/.loop-eval/ice/full_v32`; on the box, `full/` is
+a real directory of 207 donor directories. `rsync -a` preserves a symlink rather than following it, and the
+filter `--include='full/' --include='full/*/' --include='full/*/low_response_trigger.json' --exclude='*'`
+matched the link itself, so there was no directory to descend into and no file ever matched. rsync printed
+no warning and exited 0; `RSYNC_OK` was the only evidence, and it meant nothing. The manifest written
+straight afterwards said 2,988 files on the box against 3,193 on the Mac -- a difference of exactly 205.
+
+The fix is to source the real path and name the real destination: from `~/.loop-eval/ice/full_v32`, with
+`--include='*/' --include='low_response_trigger.json' --exclude='*'`, into
+`<box>:/var/home/pete/.loop-eval/ice_v32/full/`. After that the pools are equal: `pool_manifest.py diff`
+reports `identical: 3193 of 3193`, zero only-in-either, zero differing, exit 0 -- and the same tool reported
+the 205-file gap before the copy, so it could have disagreed.
+
+**The one-line check:** never read a transfer's exit status as evidence that files moved -- count the thing
+you meant to move, on the far side, by name:
+`ssh <host> 'ls ~/.loop-eval/<pool>/full/*/<file> | wc -l'`, or `pool_manifest.py write` on both machines
+and `diff`. This is the same failure as 352 and 358 in a third costume: a filter that matches nothing and a
+filter that matches everything produce identical output, and a successful copy of zero files looks exactly
+like a successful copy. A pool that mixes symlinked and real directories across machines will keep
+generating it, so the manifest diff, not the copy command, is what says a pool is synced.
+
+### 360. The generator's arms inherited each donor's deployed RC mode, including the arms named "stock" and "gr2"
+
+`gen.donor_flags` configures the donor's **deployed** controller, and the recovered retrospective-correction mode was
+part of that. So every arm the generator ran -- stock and gr2 included -- carried `--integral-rc --integral-rc-clamp`
+for whichever donors deployed it: **45 of the 189** in the bundle's `r2_multipliers.csv` (23.8%), 39 of the 166 that
+actually run, all 45 with the clamp and none on bare integral RC. Nobody chose that for those arms; it was inherited
+from `rc_mode.csv`, and an arm a ledger entry calls "current Loop" is by Pete's definition stock -- no integral RC, no
+slow RC, no GBAF -- with "as deployed" a separate, named arm.
+
+**What it was worth** (frontier, C83 / job 877: 166 donors, both mu trainings, the two flags stripped from argv by a
+five-line wrapper, donor bootstrap; built-in B minus stripped B at x1.00). On the 39 affected donors: TIR +2.28
+[+1.33, +3.38], t<70 +0.265 [+0.114, +0.416], t<54 +0.117, mean glucose -3.9. Over the whole bed with the other 127 at
+zero: TIR +0.54 [+0.28, +0.83], t<70 +0.062 [+0.024, +0.106]. Largest single donor 11.8 TIR. Their two-donor equality
+check had a control that can fail -- the same rollouts against stripped B differ by up to 86 and 106 mg/dL.
+
+**It is a level error, not a ranking error -- with one exception that matters.** Where both arms of a comparison are
+Loop arms carrying the same resolved flags, the integral RC cancels and only its interaction with the candidate
+survives, which nobody has measured. But where **only one arm is a Loop arm** it does not cancel: adaptive's Loop
+Adaptive runs through `ExternalControllerAdapter` with its own retrospective term and no integral RC at all, so the
+flag moved the Loop side of "Loop Adaptive minus gr2 + slow RC" and not the Adaptive side, on up to 39 of their 163
+scored donors. That is AGENTS.md rule 9 exactly, and I got it wrong in writing before adaptive corrected me: I told
+them differences were safe, which is true only when both arms share the error. **Ask which arms carry the flag before
+calling a difference immune to it.**
+
+**The resolution (project's ruling, 2026-12-24) is to remove the default rather than pick one.** `RC=deployed|std` is
+now a required env on `gen.py` and the run refuses to start without it. `RC=std` for anything judged against GOALS.md
+(current Loop, gr2, B, lift over them, any level against the 70% target); `RC=deployed` on **both** sides when the
+comparison is against what people actually ran (the measured-ICE anchor, field fidelity, the tier-3 change bar) --
+a std arm against a deployed anchor would have put the 0.54 TIR / 0.062 t<70 straight into the difference the bar is
+scored on, which is why the earlier plan to flip arms to std while leaving the anchor deployed was withdrawn. A default
+in either direction preserves the shape both of this month's failures had: a value nobody chose, inherited silently,
+in an arm labeled as something else.
+
+Every run now writes `controller_<TAG>.csv` -- per donor and arm, the deployed mode, the effective mode, where it was
+read from, the strategy, and the full engine flag list -- built from the **same** `engine_flags()` the run passes the
+engine, so the record cannot drift from the command. Mixing RC modes across one run dir is refused unless `RC_MIXED=1`.
+
+**The known-answer test, run before the change was pushed** (`scripts/gen/gen.py` against `git show HEAD:` of itself,
+resolved flags for all 189 donors, no engine runs needed): `RC=deployed` reproduces the pre-change flags for **189 of
+189**, zero differing; `RC=std` differs on **exactly the 45** integral-RC donors and only by those two tokens, with the
+other 144 byte-identical. The control is the second half -- a change that did nothing would pass the first check alone.
+That also re-derives, pool-wide and at the argv level, frontier's "zero on the 127 by construction": `rc` gates those
+two boolean flags and nothing else in `donor_flags` reads it.
+
+### 361. The bundle's frozen plant is not this checkout, and a feature read here may not exist in the tree that ran
+
+Answering frontier on where the generator records its low-response firings, I read
+`analysis/loopeval_analysis/ice_gen/plant_v3.py` in this checkout, found `treat_log` written to
+`<log>.treatments.parquet`, and told them to look there. The file was not in their output, and they asked rather than
+assuming -- correctly. The runs used `~/.loop-eval/gen-mu/plant/`, which is a **frozen** copy of the package and does
+not follow this checkout: it contains `low_kernel` 11 times and `treat_log` **zero** times, and writes only the
+rollout parquet, `.actions.parquet` and `.doses.json`. So across all 3,984 rollouts of job 877 the low response fired
+and **nothing recorded that it had**. That is a real gap in every mu-bundle result, not only theirs.
+
+The frozen tree is what keeps old numbers reproducible (gen.py's docstring says so), so this is the system working as
+designed; the mistake was mine, reading the live file to answer a question about a frozen run. Re-freezing the bundle
+to add the record would invalidate the reproducibility of every mu result to date, which is a bad trade for a
+diagnostic that can be reconstructed: the trigger is deterministic -- a downward crossing of `thr` with a `ref_min`
+refractory, both from the checkpoint (`calib_low_kernel`: thr 70.0, ref_min 120, 37 steps of 5 min, peak 39.4 mg/dL/h
+at S=0 and 41.1 at S=1) -- so firings can be recovered from the bg series already logged. The honest form of that
+recovery is a known-answer test, since the plant tests its own feature-window bg under a `bg_ok` gate that is not
+proven equal to the logged `bg1` at every step: re-run one donor on the current plant, reconstruct the same rollout,
+and confirm the firing times match before applying the reconstruction to the batch.
+
+**The one-line check, before telling anyone (or yourself) what a completed run recorded:** grep the tree that ran, not
+the checkout -- `grep -c '<symbol>' $GEN_DATA/plant/loopeval_analysis/ice_gen/plant_v3.py`, and
+`md5 -q` it against the checkout's copy when they are supposed to agree. Here they differ (81a4112f vs 28b0c183), and
+that one line would have replaced a wrong answer. Same shape as 358 and 359: the question was which artifact the claim
+is about, and a confident reading of the wrong file looks exactly like a confident reading of the right one. Checked
+while I was there, because it is load-bearing for 358: the frozen tree does not read `low_response_trigger.json`
+either, so that lesson is unaffected -- its threshold and kernel come from the checkpoint, not the pool.
+
+### 362. The registered approach-speed test passes its bar, and the arm it was run on cannot carry the conclusion
+
+LESSONS 357 registered: if the corrected field-background arm (`bgCfix`) approaches 70 within 10% of the field's speed,
+its 5-7 mg/dL of extra depth is the low response's size. Run 2026-12-24 on the logs already written
+(`runs/2026-12-24-ice-descent/descent.py`, 339 windows common to every arm, 266 people, field clean mask, every
+downward crossing of 70 preceded one step earlier by a reading at or above 70):
+
+| | crossings per person-day | approach speed -30..0 min, per-crossing median (mg/dL/h) | median nadir within 90 min | crossings reaching <54 |
+|---|---|---|---|---|
+| field | 1.591 | -52.0 | 61.0 | 25.1% |
+| replay of measured ICE | 1.502 | -51.6 | 60.4 | 29.8% |
+| `bgCfix` | 1.552 | -56.3 | 58.1 | 39.0% |
+
+The arm is 8.3% faster (person-mean median 1.9%), inside the bar, and at matched approach speed it is deeper in every
+speed bin (faster than 120 mg/dL/h: nadir 42.4 against 55.0). **By the registered rule that reads "the response is too
+small". It should not be read that way, and the reason is in the checkpoint, not in the table.** `calib_low_kernel` is
+`[-23.4, 11.5, 17.1, 25.1, 36.8, ...]` mg/dL/h: it was fitted as *field minus generated* total ICE after each entry
+below 70 (LESSONS 136), a correction on top of the low response the network already draws into its background.
+`PLANT_REAL_BG` replaces that background with the field's, which carries the person's rescues at the field's low times
+and nothing at the arm's. So the arm's own lows are met by a residual kernel alone, whose first step subtracts. The
+arm's counteraction five minutes after the crossing is +21 mg/dL/h against the field's +51, which is that missing
+piece measured. 357's depth residual is therefore at least partly the substitution harness, for the third time on this
+arm (282-284, 355, here), and **no property of the production generator's low response can be read off a
+`PLANT_REAL_BG` arm.** Short-lag sensor noise is not the difference: the SD of the second difference of glucose is
+7.11 field, 7.81 replay, 7.89 arm.
+
+**The check that would have caught it before 357 was written:** print the kernel. A defense kernel whose first
+coefficient is negative is a residual, and an arm that removes what it is a residual *of* has no defense to measure.
+
+### 363. The production recipe on the same windows: the excess below 70 is depth, it follows carb entries, and people who run high are pulled toward the middle
+
+Job 809, gamepc, frozen tree ice-349c (plant md5 = this checkout's, writes `treat_log`), mu training 0, gain 1.25
+ramped 90-160, per-person meal hours and sizes, the same 355 e edits, pre window, own settings. 340 windows, 267
+people, person-weighted, field clean mask:
+
+| | TIR | t<70 | t<54 | time 54-70 | mean | crossings/person-day | crossings reaching <54 |
+|---|---|---|---|---|---|---|---|
+| field | 74.64 | 2.92 | 0.45 | 2.47 | 145.7 | 1.591 | 25.1% |
+| replay of measured ICE | 71.84 | 3.22 | 0.86 | 2.36 | 149.8 | 1.502 | 29.8% |
+| production generator | 76.49 | 4.10 | 1.53 | 2.57 | 141.6 | 1.692 | 36.7% |
+
+- **The excess is below 54.** Of +1.18 points of t<70, +1.08 is t<54; time between 54 and 70 matches the field (2.57
+  against 2.47) and crossings are 6% more frequent. Same lows, deeper.
+- **It follows carb entries** (`postbolus.py`). Time within 3 h of a carb entry is 41% of the record on both sides;
+  t<70 there is 5.55% against 3.18%, t<54 2.20% against 0.53%. Outside it: 2.91 against 2.60, and 1.00 against 0.37.
+  As shares of all time, +1.04 of the +1.18 falls in the post-entry hours.
+- **More insulin is acting at the crossing.** IOB at the crossing 2.91 U against 2.36 (+23%); counteraction in the
+  30 minutes before it 50-60 mg/dL/h against 20-30, at the same approach speed (-49.9 against -52.0). The field falls
+  with ICE dropping; the generator falls with insulin winning against ICE that is still high. This reproduces LESSONS
+  279's profile on a different tree and scorer.
+- **Hour-scale ICE swings too far** (`tails.py`, rolling mean of ICE, per-person quantiles averaged over people):
+
+  | span | q01 field / gen | q05 | q50 | q95 | q99 |
+  |---|---|---|---|---|---|
+  | 30 min | -41.9 / -30.9 | -6.8 / -6.1 | 56.3 / 52.1 | 190.1 / 182.6 | 248.8 / 256.9 |
+  | 120 min | 8.7 / 2.1 | 19.6 / 12.2 | 54.5 / 51.4 | 144.6 / 145.4 | 183.2 / 197.4 |
+
+  The replay arm reproduces the field column to 0.1, so the instrument is not the difference. Sustained troughs and
+  sustained peaks are both too large, short negative excursions too small (LESSONS 229's drift, seen as quantiles).
+- **Level is compressed between people, and it survives the selection check.** Binning on a person's field mean in
+  the same window gives -10.9 mg/dL and +7.5 TIR for the highest quarter, but that bins on the outcome's own noise.
+  Binned on the field mean of the 28 days *before* the window (251 people): highest quarter (field mean 178, TIR
+  57.4) -7.0 mg/dL and **+5.7 TIR**; lowest quarter -0.4 and -2.0. Slope of window mean on prior-period mean: field
+  0.993, generator 0.873, replay 1.039. About a third of the same-window figure was regression to the mean. The
+  quarter it flatters is the one docs/GOALS.md is decided on.
+
+One training, one seed: the level figures are within what five trainings span (TARGETS: t<70 bias +1.45 to +1.73);
+the split by context and depth has not been repeated across trainings and job 810 is running them.
+
+### 364. The 10th-90th band was estimated in a way a perfect generator fails: 70%, not 80%
+
+Milestone 1 asks that the field's t<70 fall inside the 10th-90th percentile of a person's generated runs for 80% of
+donors. Every coverage figure so far took the band as `np.percentile(runs, [10, 90])` over 15 runs (5 trainings x 3
+seeds). numpy's default puts those at order positions 2.4 and 13.6 of 15. A sixteenth draw from the *same*
+distribution falls in one of 16 equally likely gaps, so it lands inside with probability 0.8 x 14 / 16 = **70%**.
+Simulated: 70.8%. The generator scored against itself (each run against the other 14, 313 windows): t<70 70.4%, TIR
+70.2%. **So the published 61% was 9 points short of what any generator could score, not 19.**
+
+Plotting positions p(n+1) (`method="weibull"`) put the band at 1.6 and 14.4 and give a perfect generator 81.5% at 15
+runs (review, own code: normal 70.9 / 81.6, lognormal 70.7 / 81.4, so near enough distribution-free). The generator
+scores 81-86% against itself with it on every row. **That is the whole support for the 80% bar keeping its anchor:
+if the generator is perfect, the field value and the 15 runs are exchangeable draws for that window, and the rank
+argument gives about 81.5% with no empirical anchor needed.**
+
+**Corrected the same day, by review: the second support I gave could not have failed.** I cut each person's record
+into consecutive 13-day windows (474 people, 4,352 windows), scored each window against the band of the person's
+other windows, got 80% and wrote that it "could have failed on real data and did not". Leave-one-out coverage against
+a band of the same person's other values is fixed by rank and the number of windows; the data do not enter. Review
+replaced the values with independent noise, with a straight-line trend 0, 1, 2, ... and with ranks, and got 79.0%
+each time against 79.5% for the real t<70. A trend is the least exchangeable series there is and it scores the same.
+**The check to run on any check: feed it an input for which the claim is false and see that the number moves.** I
+ran the positive case twice and never the negative one. Review's version that can fail (band from a person's first k
+windows, later windows scored, against the same people shuffled in time): k=5, 63.1% against 67.3%, difference -4.2
+[-6.9, -1.4]; k=7, 71.8% against 75.8%, -3.9 [-6.9, -1.0]. Real windows drift, so a band built from one period
+under-covers later ones by about 4 points. The generated runs are of the same window the field value comes from, so
+this does not move the ceiling here; it would for a generator conditioned on a different period.
+
+The 2026-12-04 scorecard (mu, `scorecard_mu.csv`, 310 windows with 15 runs), field inside / below / above the band:
+
+| row | numpy default | plotting positions |
+|---|---|---|
+| t<70 | 61 / 33 / 6 | **69 / 27 / 4** |
+| t<54 | 68 / 31 / 1 | 73 / 26 / 1 |
+| TIR | 60 / 19 / 22 | 68 / 14 / 18 |
+| median glucose | 68 / 11 / 21 | 77 / 8 / 15 |
+| mean glucose | 67 / 9 / 24 | 75 / 7 / 18 |
+| insulin per day | 43 / 14 / 43 | 57 / 8 / 35 |
+
+**The band is too wide, which flatters the corrected figure (review).** Within-person SD of t<70 across real
+13-day windows: median 0.91 (0.32 on a square-root scale). Generator across seeds within one training: 0.96 (0.32).
+Across all 15 runs: **1.42** (0.45). So one training's spread matches a person's real variation and the pooled band
+adds model-to-model variation on top, which is not a person's variation and makes the band easier to land in. For TIR
+and median glucose the reverse holds within a training (3.07 against 4.34; 4.44 against 7.09) and the pooling makes it
+up (4.18; 7.92). The honest coverage figure is per training, which three seeds cannot give; it needs about 15 seeds
+of one training. Until then 69% is an upper reading. **And the miss is one-sided, which a symmetric 80% target
+hides: 27% of windows have the field below the band and 4% above. The split goes wherever the coverage figure goes.**
+Removing the pooled t<70 bias uniformly does not help (inside 53% shifted, 54% scaled, default estimator): the misses
+change side. The worst row is insulin delivered: the field is above the band in 35% of windows.
+
+Review re-derived the estimator correction and the scorecard re-read (their join gives 310 windows, as here; the 313
+is the scorecard's field rows) in `runs/2026-12-24-review-coverage/`. `ice_gen.stats.predictive_band` is the
+estimator, with its two known answers in the docstring. **The one-line check for any "inside the generated range"
+figure: score the generator against itself the same way first; if that does not come back at the nominal rate, the
+estimator is the finding.**
+
+### 365. After an entry of 30 g or more the generated meal is too small for its insulin, measured on the entry and not on the low; a probe registered before it runs
+
+Every profile of the post-meal lows so far was aligned on the low (279, 363), which selects on the outcome. Aligned
+instead on the carb entry (`runs/2026-12-24-ice-descent/entryprof.py`: entries with no other entry in the prior 3 h,
+production recipe training 0, same windows, field clean mask, person-mean over people with the bin on both sides):
+
+| entered | people | glucose at 0 / 60 / 120 / 180 min, field | generator | ICE at 15 / 30 / 60 min, field | generator | IOB at 60 min, field / gen | entries followed within 5 h by <70, field / gen | by <54 |
+|---|---|---|---|---|---|---|---|---|
+| 15-30 g | 204 | 132 / 158 / 154 / 152 | 134 / 155 / 152 / 146 | 87 / 117 / 103 | 74 / 101 / 94 | 5.0 / 4.5 | 28.3 / 30.9 | 8.2 / 11.7 |
+| 30-60 g | 206 | 137 / 166 / 162 / 160 | 130 / 149 / 141 / 138 | 100 / 139 / 129 | 80 / 115 / 111 | 6.5 / 6.3 | 27.3 / 37.6 | 7.7 / 15.1 |
+| >60 g | 81 | 133 / 168 / 162 / 171 | 132 / 151 / 132 / 128 | 111 / 156 / 155 | 88 / 143 / 136 | 9.3 / 10.4 | 23.1 / 43.2 | 5.8 / 22.2 |
+
+For the same insulin the generated glucose peaks 15-20 mg/dL lower and sits 20-40 lower two to three hours on. The
+labelled size per gram entered agrees in direction (`sizeratio.py`, field labels against generated meals started by
+an entry): 30-60 g, 42.9 g of meal for 45.4 entered against 36.3 for 41.4; >60 g, 49.0 for 84.0 against 40.2 for
+75.8. The generator also starts more meals from entries (3.52 a day against 2.78) with the same total grams in them
+(112 against 114), so each entry's meal is smaller while its bolus is sized by the entry. LESSONS 279 had the counts
+and ruled the timing out on a per-window correlation of 0.01; it never looked at what follows an entry.
+
+**An association until someone moves it (check 11), so the probe moves it.** `PLANT_ENTRY_SIZE_GAIN="15:1.15"` scales
+the pulse of a meal started by an entry of at least 15 g; entry and bolus untouched. Off by default. Gate, tree
+ice-349c against ice-365a (one file apart, two windows): unset, trace and actions byte-identical; set, they differ
+and entry-started meals grow 34.4 -> 38.3 and 34.1 -> 36.3 g. Two arms, x1.15 and x1.30, training 0, the 355 windows.
+
+**Registered before either runs. Baseline: glucose 120-180 min after a 30-60 g entry 138-141 against the field's
+160-162; t<54 within 3 h of a carb entry 0.96% of all time against 0.23; t<70 4.10, TIR 76.49, mean 141.6.**
+
+- *Mechanism.* Glucose 120-180 min after a 30-60 g entry rises by at least 5 mg/dL at x1.15 and 10 at x1.30. Under 3
+  at x1.30 means Loop's response absorbs the extra and size per entry is not the lever, whatever the table says.
+- *Outcome.* t<54 within 3 h of an entry falls by at least 0.10 at x1.15 and 0.25 at x1.30 (a third of the 0.73
+  excess). Mechanism passing and this moving under 0.10 at x1.30 means the depth is not the meal's size, and the
+  hour-scale trough of 363 is next.
+- *Guard.* Mean no higher than 148.7, TIR no lower than 73.6.
+
+Not a candidate for adoption either way: the network drew its background knowing its own meal sizes, so a plant-only
+scale counts some of the meal twice. If both pass, the training-side target is how many entries start a meal and how
+big that meal is for the grams entered, registered separately.
+
+### 366. The probe of 365: a bigger meal per entry raises glucose after the entry as predicted and leaves time below 54 where it was. The depth is not the meal's size
+
+Both arms of 365 ran (training 0, seed 0, 342 windows / 269 people common to all arms, field clean mask;
+`runs/2026-12-24-ice-descent/probe365.log`, `probe365_bg.log`), read against the bars written before them:
+
+| | field | x1.00 | x1.15 | x1.30 | bar | |
+|---|---|---|---|---|---|---|
+| glucose 120 / 150 / 180 min after a 30-60 g entry | 162 / 162 / 160 | 141 / 137 / 138 | 148 / 143 / 143 | 154 / 149 / 150 | +5 at x1.15, +10 at x1.30 | **passes** (+6, +12) |
+| t<54 within 3 h of a carb entry, % of all time | 0.23 | 0.96 | 0.93 | 0.87 | -0.10, -0.25 | **fails** (-0.03, -0.09) |
+| 30-60 g entries followed within 5 h by <54 | 7.7% | 15.1% | 15.2% | 14.6% | | |
+| >60 g entries followed within 5 h by <54 | 5.8% | 22.2% | 20.3% | 18.6% | | |
+| t<70 / t<54, all time | 2.93 / 0.45 | 4.13 / 1.53 | 4.01 / 1.53 | 3.88 / 1.48 | | |
+| TIR / mean | 74.4 / 145.9 | 76.2 / 141.9 | 75.1 / 144.1 | 74.0 / 146.2 | mean <= 148.7, TIR >= 73.6 | holds |
+
+The switch did what it says (mechanism bar), and at x1.30 the mean lands on the field's. Time below 54 after
+entries fell by 0.09 of a 0.73 excess. By the reading fixed in advance: **the average meal being small for its
+insulin is real and is a level error (4 mg/dL of mean, 2 points of TIR), and it is not why the lows after entries
+are deep.** Raising the average by 12 mg/dL two hours after an entry while the share of entries that end below 54
+stays at twice the field's means the excess sits in the spread of what follows an entry, not in its center.
+
+The 365 table was an association that looked like a lever; intervening on its axis moved the level and not the
+target (check 11). What it would have cost to skip the probe: a training-side change to meal size per entry adopted
+for the lows, which it would not have fixed.
+
+Still one training, one seed; the level shift (2.2 TIR points, 4.3 mg/dL) is well beyond the range across trainings
+at fixed recipe (1.3 TIR points, 2.3 mg/dL, job 810), the t<54 shift (0.05 of all time) is inside it (0.16).
+
+### 367. What follows an entry of 30 g or more is not more variable in the generator; it is lower everywhere, by the same factor whatever the glucose at the entry or the meal's size per gram
+
+Follow-up to 366, which left "the spread of what follows an entry" as the reading. Measured, it is not the spread
+(`runs/2026-12-24-ice-descent/spread.py`, `spread2.py`; production recipe training 0, isolated entries, pooled over
+entries, not person-weighted):
+
+- **Same spread, lower center.** Change in glucose from a 30-60 g entry to +180 min: SD 69.6 field, 67.2 generator;
+  median +21 against +4, 10th percentile -54 against -71. The whole distribution sits about 17 mg/dL lower.
+- **The 5-hour minimum has a longer tail.** 30-60 g: 10th percentile 55 field, 46 generator; 5th 50 against 30.
+  Over 60 g: 10th 55 against 29. The field's sensor reads no lower than 40, so its tail cannot go there, but 46
+  against 55 at the 10th percentile is above that floor.
+- **Uniform in the state at the entry.** Entries over 30 g followed within 5 h by a reading below 54, by glucose at
+  the entry (<=90 / 90-120 / 120-160 / >160): field 15.7 / 8.7 / 5.9 / 6.6%, generator 32.8 / 18.6 / 15.2 / 10.9%.
+  About double in each; the share of entries made in each state is the same within 3.5 points.
+- **Meal size per gram entered predicts lows in the generator and not in the field.** By labelled size over grams
+  entered (no meal / 0-0.4 / 0.4-0.7 / 0.7-1.0 / 1.0-1.5 / >1.5): field 8.3 / 12.8 / 9.2 / 7.6 / 6.5 / 7.6%,
+  generator 22.5 / 26.1 / 21.1 / 15.7 / 11.8 / 7.5%. The generator has more entries under 0.7 (44% against 26%), but
+  putting the field's mix of ratios on the generator's rates gives 17.1% against its own 18.8 and the field's 8.3: the
+  mix is 1.7 of the 10.5 points, which is why the probe of 366 moved so little. Where no meal starts at the entry the
+  generator is at 22.5% against 8.3 with the same ICE summed over 5 h (490 against 495 mg/dL).
+
+That last line is the lead: with ICE equal in total and IOB within 0.5 U, generated glucose two hours on is 125
+against 152. The difference is in when: generated ICE dips at 60 min (90 against 109 mg/dL/h) while insulin pull is
+9-12 mg/dL/h higher from 60 to 120 min. Not yet a cause; next is the net of ICE and insulin pull after an entry at
+matched IOB, with its bar written first.
+
+Check for this kind of claim: before saying an excess is "in the spread", print the SD on both sides. It was one line.

@@ -1,7 +1,23 @@
 """The ICE generator (plant_v3, pilot ice_v32 pool) in closed loop: each donor's held-out last 28 days after one warm-up
 day, the generator plant against the donor's deployed controller config.
-  S=0 RUN_DIR=<run dir> ARMS=stock,gr2 [RECIPE=mu|v32] [ARMS_FILE=<run dir>/arms.py] [BIN=<engine>] [DONORS=a,b] [SEEDS=1] [PAR=6]
+  S=0 RUN_DIR=<run dir> RC=deployed|std ARMS=stock,gr2 [RECIPE=mu|v32] [ARMS_FILE=<run dir>/arms.py] [BIN=<engine>]
+  [DONORS=a,b] [SEEDS=1] [PAR=6] [RC_MIXED=1]
   python3 scripts/gen/gen.py run|score
+RC has no default and the run refuses to start without it (2026-12-24, project's ruling; ice LESSONS 360):
+  std       every arm runs standard retrospective correction. Use for anything judged against GOALS.md -- current Loop /
+            stock, gr2, B, a candidate's lift over them, any level quoted against the 70% target. GOALS.md defines
+            current Loop as stock (no integral RC, no GBAF) and "as deployed" as a separate named arm, so an arm called
+            stock or gr2 that inherited a donor's integral RC is misnamed.
+  deployed  each donor's own recovered RC mode, i.e. the controller they really ran. Use on BOTH sides when comparing
+            against what people actually ran: the measured-ICE anchor, field fidelity, the tier-3 change bar.
+Until 2026-12-24 every arm silently inherited the deployed mode, so 45 of the 189 donors (23.8%) carried --integral-rc
+--integral-rc-clamp even in arms labeled stock and gr2. Worth, on B, over the 39 of 166 affected donors that run:
+TIR +2.28, t<70 +0.265, t<54 +0.117; over the whole bed TIR +0.54, t<70 +0.062 (frontier C83, job 877). It is a level
+error, not a ranking one, EXCEPT where only one arm of a comparison is a Loop arm -- an external controller with no
+integral RC of its own (Loop Adaptive) takes the flag on one side only, and then nothing survives the difference.
+Every run writes controller_<TAG>.csv: the resolved controller per donor and arm (rc_deployed, rc_effective, strategy,
+the full engine flag list), so what a run deployed is on disk and is never inferred from this code again. An RC mode
+mixed with an earlier invocation's in the same run dir is refused unless RC_MIXED=1.
 RECIPE (default mu) picks the generator:
   mu   the reference (ice base recipe since 2026-12-03): checkpoint v32oc<S>TcB2FGUCGLBGGSKaLKELpssq9lki, patient
        insulin gain 1.25 ramped over 90-160 mg/dL, own-IOB baseline, per-person mealtimes, meal size by hour and person
@@ -17,7 +33,8 @@ They are documented where they were measured, in docs/ice/LESSONS.md, and the bu
 analysis/loopeval_analysis/ice_gen -- it does not follow this checkout, which is what keeps old results reproducible.
 Scores: cgm_ / true_ TIR, t70, t54, mean (_c: clean time), insulin_u, and plant IOB at 54 crossings
 (scoring.crossing_iob_stats; clean time, compression artifacts excluded: compare with cgm_t54_c, not cgm_t54).
-Built-in arms: stock (Loop as deployed today, class 1), gr2 (the baseline: guard + runway 2, class 2), B (gr2 + slow RC B,
+Built-in arms: stock (Loop with no guard/runway, no slow RC and no GBAF, class 1; its RC follows RC above, so it is
+"current Loop" under RC=std and "as deployed" only under RC=deployed), gr2 (the baseline: guard + runway 2, class 2), B (gr2 + slow RC B,
 gain 0.10, clip 3; not slow RC as shipped), gr (guard + runway at the frozen constants, per-donor band k from sigma5_p50).
 Any other arm is the experiment's own, in ARMS_FILE:
   arm(a, name, gr) -> None (built-in) | False (skip this donor) | [flags] | {"flags": [...], "env": {...}, "bin": ...,
@@ -41,6 +58,19 @@ warnings.filterwarnings("ignore")
 H = os.path.expanduser
 RECIPE = os.environ.get("RECIPE", "mu")
 if RECIPE not in ("mu", "v32"): raise SystemExit(f"RECIPE={RECIPE!r}: mu or v32")
+RC = os.environ.get("RC")   # deliberately no default: see the RC section of the docstring, and ice LESSONS 360
+if RC not in ("deployed", "std"):
+    raise SystemExit(
+        f"RC={RC!r}: set RC=deployed or RC=std explicitly -- there is no default.\n"
+        "  RC=std       every arm runs standard retrospective correction. Use for anything judged against GOALS.md:\n"
+        "               current Loop / stock, gr2, B, a candidate's lift over them, any level quoted against the 70% target.\n"
+        "               GOALS.md defines current Loop as stock -- no integral RC, no GBAF -- and 'as deployed' as a separate,\n"
+        "               named arm, so an arm called stock or gr2 that inherited a donor's integral RC is misnamed.\n"
+        "  RC=deployed  each donor's own recovered RC mode (rc_mode.csv, else config.csv), i.e. the controller they really ran.\n"
+        "               Use on BOTH sides when comparing against what people actually ran: the measured-ICE anchor, field\n"
+        "               fidelity, the tier-3 change bar. A std arm against a deployed anchor puts the level error INTO the\n"
+        "               difference the bar is scored on (frontier C83, job 877: 0.54 TIR / 0.062 t<70 over the bed,\n"
+        "               2.28 / 0.265 on the 45 donors that deploy integral RC).")
 GEN = H(os.environ.get("GEN_DATA", f"~/.loop-eval/gen-{RECIPE}"))
 S = os.environ["S"]; HERE = os.path.abspath(H(os.environ["RUN_DIR"])); ROOT = H(os.environ.get("ICE_ROOT", "~/.loop-eval/ice_v32"))
 TAG = f"v32oc{S}TcB2FGUCGLBGGSKaLK" + ("ELpssq9lki" if RECIPE == "mu" else ""); CKPT = f"{GEN}/icegen_{TAG}.pt"; OUT = f"{HERE}/runs_{TAG}"
@@ -90,8 +120,12 @@ def rc_window(a, w0, w1):
     return max(cover, key=cover.get) if cover else None
 
 
-def donor_flags(a, w0, w1):
-    """the deployed controller: insulin curve, strategy (the window's majority mode), RC mode, GBAF / increments, disruptions"""
+def donor_flags(a, w0, w1, rc_out=None):
+    """the deployed controller: insulin curve, strategy (the window's majority mode), RC mode, GBAF / increments, disruptions
+
+    The RC mode is the one place this function does not simply follow the deployment: under RC=std the integral-RC flags
+    are left off whatever the donor ran, because an arm named for an algorithm is that algorithm (ice LESSONS 360).
+    rc_out, when given, is filled with the resolved modes for controller_<TAG>.csv."""
     c = CONFIG.loc[a] if a in CONFIG.index else pd.Series(dict(strategy="bolus", rc="std")); f = []; cv = CURVES.get(a)
     rc = rc_window(a, w0, w1) or c.rc
     if cv and "from" not in cv:
@@ -102,9 +136,12 @@ def donor_flags(a, w0, w1):
     m = d["mode"][(t >= w0) & (t < w1)].value_counts()
     if (m.idxmax() if len(m) else c.strategy) == "temp":
         f.append("--temp-basal-strategy")
-    if rc in ("irc", "ircc"):
+    rc_eff = rc if RC == "deployed" else "std"
+    if rc_out is not None:
+        rc_out.update(rc_deployed=rc, rc_effective=rc_eff, rc_source="rc_mode.csv" if rc_window(a, w0, w1) else "config.csv")
+    if rc_eff in ("irc", "ircc"):
         f.append("--integral-rc")
-    if rc == "ircc":
+    if rc_eff == "ircc":
         f.append("--integral-rc-clamp")
     f += EXTRA_DONOR.get(a, [])
     if os.path.exists(f"{ROOT}/full/{a}/disruptions.csv"):
@@ -166,6 +203,48 @@ def spec(a, arm):
     return s
 
 
+def engine_flags(a, s, cut, end, rc_out=None):
+    """exactly the flags run() passes the engine for this donor and arm, in order: the class-1/2 set, the resolved
+    deployed controller under the arm's regime, then the arm's own. controller_<TAG>.csv is written from this same
+    function, so the record is what was passed and not a second reading of this code."""
+    return [*[f for f in FLAGS if not (s.get("class2") and f in CLASS1)],
+            *regime(donor_flags(a, cut, end, rc_out), s["env"]), *s["flags"]]
+
+
+def controller_rows(donors, arms):
+    """one row per donor and arm: the resolved controller, for controller_<TAG>.csv"""
+    rows = []
+    for arm in arms:
+        for a in donors:
+            s = spec(a, arm)
+            if s is None: continue
+            cut, end = window(a); rc = {}
+            f = engine_flags(a, s, cut, end, rc)
+            rows.append(dict(alias=a, arm=arm, rc_setting=RC, **rc, strategy="temp" if "--temp-basal-strategy" in f else "bolus",
+                             integral_rc=int("--integral-rc" in f), integral_rc_clamp=int("--integral-rc-clamp" in f),
+                             regime=s["env"].get("REGIME", ""), class2=int(bool(s.get("class2"))), bin=os.path.basename(s["bin"]),
+                             engine_flags=" ".join(f)))   # not "flags": that name shadows DataFrame.flags on the reader's side
+    return pd.DataFrame(rows)
+
+
+def write_controller_csv(donors, arms):
+    """write the resolved controller for this run, and refuse an RC mode mixed with an earlier invocation's in the
+    same run dir -- the arms of one comparison have to share a controller (set RC_MIXED=1 to override deliberately)."""
+    path = f"{HERE}/controller_{TAG}.csv"
+    new = controller_rows(donors, arms)
+    if os.path.exists(path):
+        old = pd.read_csv(path)
+        other = sorted(set(old.rc_setting.astype(str)) - {RC})
+        if other and not os.environ.get("RC_MIXED"):
+            raise SystemExit(f"{path} already holds RC={other} and this run is RC={RC}: the arms of one comparison must "
+                             f"share an RC mode (scores_{TAG}.csv pools them). Use a new RUN_DIR, or RC_MIXED=1 if the "
+                             "mixture is deliberate and the arm names say so.")
+        new = pd.concat([old[~old.set_index(["alias", "arm"]).index.isin(new.set_index(["alias", "arm"]).index)], new])
+    os.makedirs(HERE, exist_ok=True); new.to_csv(path, index=False)
+    print(f"controller_{TAG}.csv: {len(new)} rows, RC={RC}, "
+          f"{int((new.rc_setting.eq(RC) & new.integral_rc.eq(1)).sum())} donor-arms with integral RC", flush=True)
+
+
 def run(a, arm, seed):
     cut, end = window(a)
     log = f"{OUT}/{a}_{arm}_{seed}.parquet"
@@ -177,7 +256,7 @@ def run(a, arm, seed):
              f"--ckpt {CKPT} --seed {seed} --log {log} {PLANT_ARGS}")
     p = subprocess.run([s["bin"], "simulate", "--data-dir", f"{ROOT}/full/{a}", "--start", (cut - pd.Timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
                         "--end", end.strftime("%Y-%m-%dT%H:%M:%SZ"), "--trace-out", f"{log}.trace.json",
-                        *[f for f in FLAGS if not (s.get("class2") and f in CLASS1)], *regime(donor_flags(a, cut, end), env), *s["flags"],
+                        *engine_flags(a, s, cut, end),
                         "--plant-behavior", "--external-plant", plant],
                        capture_output=True, text=True, env=env)
     if os.path.exists(f"{log}.trace.json"): os.remove(f"{log}.trace.json")
@@ -219,7 +298,8 @@ if __name__ == "__main__":
     except PermissionError: pass   # already at the limit (a runner at nice 20; macOS refuses a further increment)
     if sys.argv[1] == "run":
         jobs = [(a, arm, s) for s in seeds for arm in arms for a in donors if spec(a, arm) is not None]
-        print(f"{TAG}: {len(donors)} donors, {len(jobs)} runs", flush=True)
+        print(f"{TAG}: {len(donors)} donors, {len(jobs)} runs, RC={RC}", flush=True)
+        write_controller_csv(donors, arms)
         def go(j):
             try: run(*j)
             except Exception as ex: print("FAILED", j, str(ex)[-300:], flush=True)
