@@ -409,7 +409,7 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
      x305 3.9 vs 2.3 U in 3 h, 38.4 vs 31.5 U/day. Nearly all of it goes in with no entered carbs on board. The guard
      withholds in the last hour, but the tail carries into longer lows: minutes < 70 are 2,000 vs 1,350.
    - **Stress case, per-regime guard** (E78's job 722, plus job 782 for the full group on 2026-12-14 inputs):
-     - At equal t<70, the full group needs g 1.300: stress 73.63 vs current Loop 65.94 (+7.69), but the full group has
+     - At equal t<70, the full group needs g 1.300: stress 73.63 vs current Loop 65.94 (+7.69; the stop and partial groups are on the trigger files as they stood on 2026-12-11, the full group on those rewritten 2026-12-14, lesson 60), but the full group has
        5.03 % newly over 4 % (32 of 612), a hair past the guard.
      - At g 1.20 every regime holds (stop / partial / full newly over 4 %: 1.1 / 0.2 / 2.7 %), for +7.16.
      - Burden condition not met: central +8.04 against +7.22 with no entries.
