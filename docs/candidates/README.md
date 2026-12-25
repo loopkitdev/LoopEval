@@ -44,25 +44,25 @@ touch. Where a low-side level is wanted, it comes from replay or the field, with
 overstatement above applying to changes rather than levels.
 
 **A setting placed as "the largest dial that satisfies the guard" reports a sound gain and a guard with no margin,
-whichever arm it is** (adaptive, 2026-12-25; `runs/2026-12-25-adaptive-why-tight/refdial.txt`; E78 broad bed, 1,025
-donors; not yet re-derived by review). `one_setting` chooses the placement on the same donors whose outcomes the entry
-then reports.
+whichever arm it is** (adaptive, 2026-12-25, `runs/2026-12-25-adaptive-why-tight/refdial.txt`; re-derived by review,
+`runs/2026-12-25-review-why-tight/sel.txt`; E78 broad bed, 1,025 donors, replay). `one_setting` chooses the placement
+on the same donors whose outcomes the entry then reports. Everything below is about transfer to another draw of the
+same replay, not to the field.
 - **The gain owes no correction, for a candidate or a reference arm, down to 145 donors.** Placement on one random half
-  and the own-entries median TIR gain over current Loop read on the other, 600 splits; and the same with the placement
-  chosen on 145 donors and read on 145 others (the broad bed subsampled to rep_v33's size, not the rep_v33 bed):
-
-  | arm | placed | gain held out / in sample (optimism), halves | same, 145 donors |
-  |---|---|---|---|
-  | Loop Adaptive per-person | g 0.836 | +4.41 / +4.41 (−0.002) | +4.33 / +4.33 (+0.006) |
-  | gr2 + slow RC B + needs rule | −0.016 | +1.78 / +1.74 (−0.036) | +1.71 / +1.72 (+0.010) |
-  | gr2, standard RC (needs dial) | ×1.017 | +1.58 / +1.58 (−0.004) | +1.49 / +1.49 (−0.002) |
-
+  and the own-entries median TIR gain over current Loop read on the other; and the same with the placement chosen on
+  145 donors and read on 145 others (the broad bed subsampled to rep_v33's size, not the rep_v33 bed). For Loop
+  Adaptive per-person, gr2 + slow RC B + needs rule, and gr2 with standard RC on the needs dial, the optimism (in
+  sample minus held out) is **under about 0.1 TIR on halves and under about 0.2 at 145 donors, consistent with zero in
+  every case** (two independent runs of 600 splits; a single split scatters by 1.0 TIR, 1.9 at 145, so the point
+  values are not quotable). Those arms were placed under a three-regime rule (−0.016 and ×1.017); under the shared
+  five-group rule review places them at −0.027 and ×1.014.
 - **The guard sits exactly on its own constraint (binding margin 0.0000 for every arm), so at the placement it holds
   on a fresh sample half the time.** That one half is exact by symmetry for any arm, bed and size, not a finding: the
   rule is monotone in the dial and the halves are exchangeable. Read "guard held" at such a placement as "held at the
   boundary, on this sample", never as a margin.
 - **A placement that transfers costs TIR.** For Loop Adaptive on the broad bed, g 0.80 holds on 93.6 % of 4,000
-  resampled halves at a cost of 0.44 TIR, and g 0.78 on 99.3 % at 0.64 (against +4.62 at 0.836). These are rates over
+  resampled halves at a cost of 0.44 TIR, and g 0.78 on 99.3 % at 0.64 (against +4.62 at 0.836; review 94.0 % and
+  99.2 %). These are rates over
   resamples of this bed, not over new beds. The back-off for the reference arms is not measured.
 
 Families: **dose-more** = act sooner/harder when a meal is under way; **pull-back** = withhold
