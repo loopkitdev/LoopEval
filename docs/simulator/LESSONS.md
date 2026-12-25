@@ -2051,3 +2051,57 @@ The same morning's pool comparison needed the matching habit on its report: list
 and, separately, the pools not compared and why. "Not listed as differing" and "not compared" read the
 same to anyone who was not there; the current generator bundle was in the second group and the first
 summary could not show it.
+
+**52. `bodyTreatments` was one term of a difference, read for two weeks as the whole.** The default
+body applies `response(replayed glucose) - response(recorded glucose)`. The trace field written on
+2026-12-20 held the first term only; its description said "what the body did". Three analyses summed it
+as response mass (a "possible double count", a night response "15 to 24% smaller", a floor on detected
+responses). Review found it from the glucose: 76 mg/dL of recorded "treatment" around an approach had
+moved glucose by 4.3.
+
+**The one-line check:** on a replay at the person's own needs, sum the field. If it means "added to
+glucose" it must be about zero, because that replay sits on the record. It read 2,091 to 5,780 mg/dL a
+month on four people. The trace now carries the second term as `bodyTreatmentsRecorded` (205bd32a), and
+the same replay reads 5,780 against 5,813, net -33. A field that is populated and the right size is not
+thereby a field that means what its name says; the check is a case where the meaning fixes the value.
+
+**53. A substring test for "this flag names an output" also matched `--outages-csv`.** The new
+`inputs.argFiles` (205bd32a) skipped the value of any flag containing "out", "dump" or "export", and so
+never hashed the one input file nearly every bed passes by flag. Nothing failed: the field was present,
+a dictionary, and empty.
+
+**The one-line check:** read the field on a run known to pass that flag. Failing value `{}`; passing
+value `{disruptions_v37.csv: 4855e0fe...}` with the dump file from the same command line absent
+(b351f343, whole-word match). An empty collection needs one input that must appear in it.
+
+**54. "Which commit moved these rows" is settled by two builds, not by reading thirty-four messages.**
+Job 881's current-body arm differed from the stored rows for 158 of 170 pairs among people with no
+recorded decisions and for 1 of 140 among the rest (worst 0.67 TIR). The commit list named a suspect by
+its description. The measurement was four replays on that commit and four on its parent: the parent
+reproduced every stored row exactly and the commit every new row exactly; a person outside the group
+was identical on both. Before that I had suspected the host, from three people whose rows differed on
+another machine; the same three replays run on the stored rows' machine came out identical to four
+decimals, so it was never the host. Both checks cost minutes, and each could have come out the other
+way.
+
+**55. Replayed glucose has no floor, and a replay that stays low keeps losing the person's recorded
+treatments.** The body treats once per approach and not again until the replayed glucose recovers; the
+recorded side treats on its own schedule and each of its treatments is subtracted. A replay still low
+from an earlier episode gets the subtraction and nothing back. On the current body 3 of 155 people go
+below 0 mg/dL (worst -38); with the pull-back term removed 17 do, the worst to -2,524. On one person
+with the term off, from the first step under 40 to the month's end: replayed side +0 mg/dL, recorded
+side -1,316 in 182 entries, glucose -1,342.
+
+**The one-line check:** the minimum of `counter` per replay. Passing looks like a value at or above
+the sensor's floor of 40 or a little under; failing was negative. A summary in percent below 54 cannot
+show it: a replay at -1,400 and one at 50 score the same step. Found only because the trace had gained
+both sides of the response that morning; with one side recorded, the subtraction was invisible.
+
+**56. Two statements about a window that named the wrong start.** The scorer drops 22 h from the
+trace's `intervalStart`, which is itself 16 h after `--start`, so the first scored step is 38 h after
+the command line's `--start`. I wrote "the replay's start plus 22 h" and built a mask-share table on
+`--start` + 22 h; review measured 38 from the kept steps. **The check:** print the first scored
+timestamp beside `--start` for one person; `2026-09-08T16:04Z` against `2026-09-07T02:00Z`. Related,
+same day: "carry the masked steps at their field values" covered a third of the masked time, because
+while the controller was off there are no recorded decisions and so no replay steps to carry. Count
+the readings inside the mask, not the steps.
