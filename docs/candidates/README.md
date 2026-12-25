@@ -44,18 +44,26 @@ touch. Where a low-side level is wanted, it comes from replay or the field, with
 overstatement above applying to changes rather than levels.
 
 **A setting placed as "the largest dial that satisfies the guard" reports a sound gain and a guard with no margin,
-whichever arm it is** (adaptive, 2026-12-25; `runs/2026-12-25-adaptive-why-tight/insample.py`, `sens.py`; E78 broad
-bed, 1,025 donors). `one_setting` chooses the placement on the same donors whose outcomes the entry then reports.
-Measured consequence, two halves:
-- **The gain owes no correction.** Placing on a random half of the donors and reading the own-entries median TIR gain
-  on the other half, 400 splits: +4.43 held out against +4.44 in sample (optimism +0.004 TIR). One scalar against a
-  bed-level constraint barely overfits.
-- **The guard sits on its own constraint**, so on a fresh sample it holds about half the time (50.7 % of 400 held-out
-  halves; 47.0 % of full-size bootstraps), at any sample size. Read "guard held" at such a placement as "held at the
-  boundary, on this sample", never as a margin. A placement that transfers costs TIR: about 0.4 to 0.6 on that bed.
-This applies to every arm placed this way, **the reference arms' dials included**; it is a property of the placement
-rule, not of a candidate. Measured for Loop Adaptive on the broad bed only; not yet run on a reference arm's dial or
-on rep_v33 or the generator, where fewer donors make the gain's optimism an open number.
+whichever arm it is** (adaptive, 2026-12-25; `runs/2026-12-25-adaptive-why-tight/refdial.txt`; E78 broad bed, 1,025
+donors; not yet re-derived by review). `one_setting` chooses the placement on the same donors whose outcomes the entry
+then reports.
+- **The gain owes no correction, for a candidate or a reference arm, down to 145 donors.** Placement on one random half
+  and the own-entries median TIR gain over current Loop read on the other, 600 splits; and the same with the placement
+  chosen on 145 donors and read on 145 others (the broad bed subsampled to rep_v33's size, not the rep_v33 bed):
+
+  | arm | placed | gain held out / in sample (optimism), halves | same, 145 donors |
+  |---|---|---|---|
+  | Loop Adaptive per-person | g 0.836 | +4.41 / +4.41 (−0.002) | +4.33 / +4.33 (+0.006) |
+  | gr2 + slow RC B + needs rule | −0.016 | +1.78 / +1.74 (−0.036) | +1.71 / +1.72 (+0.010) |
+  | gr2, standard RC (needs dial) | ×1.017 | +1.58 / +1.58 (−0.004) | +1.49 / +1.49 (−0.002) |
+
+- **The guard sits exactly on its own constraint (binding margin 0.0000 for every arm), so at the placement it holds
+  on a fresh sample half the time.** That one half is exact by symmetry for any arm, bed and size, not a finding: the
+  rule is monotone in the dial and the halves are exchangeable. Read "guard held" at such a placement as "held at the
+  boundary, on this sample", never as a margin.
+- **A placement that transfers costs TIR.** For Loop Adaptive on the broad bed, g 0.80 holds on 93.6 % of 4,000
+  resampled halves at a cost of 0.44 TIR, and g 0.78 on 99.3 % at 0.64 (against +4.62 at 0.836). These are rates over
+  resamples of this bed, not over new beds. The back-off for the reference arms is not measured.
 
 Families: **dose-more** = act sooner/harder when a meal is under way; **pull-back** = withhold
 in a situation class that makes lows (lets needs go up); **dial-like** = moves along the
@@ -6438,7 +6446,7 @@ Evidence: `runs/2026-12-14-adaptive-stress/` (`score_full.py` → `score_full.tx
 `stress_measured.txt`, `mk_full.py`, `mk_c74.py`, `traces/lows*.py`).
 
 ## E84 · Loop Adaptive single g on the ICE generator: burden condition and per-regime guard
-> **Selected on the donors it is reported over (2026-12-25).** The one g, and so every gain, guard and burden figure in this entry at that g, is placed on the same 163 generator donors it is read on. The gain needs no correction where that was measured (broad bed); the guard at the placement holds at the boundary with no margin; see the ledger's preamble, "A setting placed as the largest dial that satisfies the guard". Not measured on this bed.
+> **Selected on the donors it is reported over (2026-12-25).** The one g, and so every gain, guard and burden figure in this entry at that g, is placed on the same 163 generator donors it is read on. The gain needs no correction where that was measured (broad bed, replay); the guard at the placement holds at the boundary with no margin; see the ledger's preamble, "A setting placed as the largest dial that satisfies the guard". Not measured on this bed.
 > **Generator figures corrected in [E103](#e103--correction-2026-12-24-loop-adaptives-generator-figures-e84-e77-with-the-loop-arms-on-standard-rc) (2026-12-24).** The Loop arms carried deployed integral RC for 39 of the 163 donors; stored and corrected values are side by side there.
 adaptive (2026-12-14, TIDEPOOL-109). Registered before it ran (1f263dee). **Result: burden met and guard held in both trainings; the
 central gain is smaller than on replay.** It checks body dependence for E78's
@@ -6488,7 +6496,7 @@ the GOALS rule, on CGM metrics. Donors are unweighted. 18 donors have no broad-b
   `784_adaptive_gen_single.sh`); job 720 is in `runs/2026-12-11-adaptive-gen-pp/`.
 
 ## E85 · C61–C73 rescored under the one-setting rule
-> **Selected on the donors it is reported over (2026-12-25).** Every placement in this entry, the reference arms' included, is chosen on the same 145 weighted rep_v33 donors its gains and guard readings are reported over. Each arm's guard holds at the boundary with no margin; see the ledger's preamble, "A setting placed as the largest dial that satisfies the guard". The gain's optimism is measured on the broad bed only (+0.004 TIR at 1,025 donors) and is not measured at this bed's size.
+> **Selected on the donors it is reported over (2026-12-25).** Every placement in this entry, the reference arms' included, is chosen on the same 145 weighted rep_v33 donors its gains and guard readings are reported over. Each arm's guard holds at the boundary with no margin; see the ledger's preamble, "A setting placed as the largest dial that satisfies the guard". The gain's optimism is measured on the broad bed, including subsamples of this bed's size (at most 0.04 TIR for the three arms tested), not on this bed itself.
 frontier (2026-12-14, TIDEPOOL-302). GOALS now places a candidate's dial once, at the largest setting where every case and
 regime holds the guard (f84a89c9). C61–C73, E82 and E83 were placed under an earlier rule, in which only the three stress
 regimes (stop, partial, full) could bind. This entry places them again under the GOALS rule. Both rules are in
