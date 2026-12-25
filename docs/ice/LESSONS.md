@@ -9035,3 +9035,26 @@ budget; the place to look is the per-person response, not the per-person level.
 One-line check for this kind of remedy: before running a calibration, apply it as a linear shift to the stored runs
 with a coefficient taken from somewhere that never saw the target, and print the gap before and after. Four cheap
 tables here said no to a run of several hours.
+
+**Review re-derived 370** from the per-seed table with its own code, unit person
+(`runs/2026-12-25-review-ice-trainings/`; the generator outputs were not re-read, so how `tdiff.py` builds the
+columns is unchecked, and the prior-28-day and night targets were not checked). Corrections to the reading above:
+
+- *The 70% holds* (0.70 [0.62, 0.80], slope 1.41 [1.25, 1.56]). *The slope belongs to the between-training axis
+  only:* glucose on background ICE is +0.74 / +0.62 across seeds within a window, +0.07 / +0.17 across windows
+  within one training, +0.34 on total ICE across field windows. It is not what a unit of ICE does to glucose.
+- *The "no" is not a dead method.* With training 1 standing in as the field for training 0, the same shift takes
+  the gap from 13.9 to 9.1 and coverage from 57% to 82%. Against the real field, a linear shift at ANY coefficient
+  gets at most 13.7 -> 12.3 (c = 0.64) and 17.1 -> 14.2 (c = 0.91), in sample. That is the statement to keep, not
+  only the 1.41 row. What a real per-person offset would do is untestable from stored runs.
+- *Shared against specific.* Review gets specific variances 43 [10, 74] and 149 [90, 230] (mine 39 and 143; the
+  difference is unexplained) against a shared 145 [101, 200]. "Most of the miss is shared" is true of training 0
+  and not of training 1, where the two are equal. My "a third of training 1's miss" was in SD; in variance it is half.
+- **My last paragraph is withdrawn.** For the 55 people with two windows, the shared miss (the two-training average
+  gap to the field) correlates +0.25 [-0.04, +0.54] between their windows, where the between-training difference
+  correlates +0.86 and the field's own mean glucose +0.83. The shared miss is mostly the window, not the person, so
+  "look at the per-person response" has no support here: a per-person anything can reach only the part that repeats.
+  The same people's two field windows differ with an SD of 14.5 mg/dL.
+
+Check I skipped: before calling a miss a trait of the person, correlate it between the person's two windows. The
+column was in the table.
