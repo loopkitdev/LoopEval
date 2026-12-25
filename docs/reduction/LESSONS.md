@@ -1892,3 +1892,24 @@ sibling directory leaves every downstream script reading the old files without a
      each arm for flags the candidate's code path does not read: `grep -c -- '--integral-rc'` per arm family, passing
      value 0 on the reference arms when the reference is defined as stock (failing: 39 donors × 23 Loop arms). From
      2026-12-24 the driver requires `RC=deployed|std` and writes `controller_<TAG>.csv` per run.
+
+58. **Loop Adaptive moves people toward a common operating point; the bed-level guard is met by netting (2026-12-24).**
+   - **Finding** (broad replay bed of E78, 1,025 donors, `weight_cal`, own entries, the one setting g 0.837; donors
+     grouped on field mean CGM over the 14 days before the window, edges 125.4 / 139.9 / 158.6;
+     `runs/2026-12-24-adaptive-gain-by-mean/bymean2.py`; review re-derived every cell,
+     `runs/2026-12-24-review-gain-by-mean`). Current Loop → Loop Adaptive, weighted mean TIR change by group:
+     −0.88 [−1.56, −0.19] / −1.20 [−1.80, −0.63] / +2.03 / +8.20 [+7.19, +9.23]; t<70 5.87 → 2.83, 3.39 → 2.32,
+     2.50 → 2.16, 1.36 → 1.53; t<54 1.189 → 0.503, 0.675 → 0.438, 0.551 → 0.471, 0.292 → 0.362. People who run low
+     trade about one TIR point for about three points fewer lows; people who run high gain TIR and their lows rise.
+     Worst single donor −31.8 TIR. At the equal-t<70 placement (g 1.171) the top group's t<54 rises 69 % and 31
+     donors are newly over 4 %.
+   - **What is and is not specific to Loop Adaptive** (review). The top group carrying 95 % of the gain is not: gr2
+     + standard RC has 68 % there and slow RC + needs rule 85 %, since it is 47 % of weight with the most room. The
+     sign below 140 is: Loop Adaptive loses TIR there, the Loop candidates do not.
+   - **Two wordings of mine corrected the same day.** "Lows move from people who run low to people who run high"
+     described the sign of the deltas; in levels the top group stays the lowest of the four. And a re-bin on the
+     window's own current-Loop mean was offered as a robustness check when it is selected on the reference arm's
+     outcome: binned on Loop Adaptive's own replay mean the four groups read +1.29 / −0.19 / +3.75 / +6.37.
+   - **Check.** Beside any cohort figure "at equal t<70", print t<70 and t<54 as levels under both arms for groups cut
+     on a pre-window variable; a cohort at equal lows whose groups move in opposite directions is netting. Bin only
+     on a variable measured before the window.
