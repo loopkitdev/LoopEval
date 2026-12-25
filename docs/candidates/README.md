@@ -211,6 +211,7 @@ hash have no surviving traces.
 | [E100](#e100--at-equal-lows-the-four-arms-are-not-one-mechanism-loop-adaptive-leads-and-with-no-entries-the-reading-is-clean) | *Experiment*: the four M2-era arms against EACH OTHER at matched weighted-mean t<70, on the existing m1rep replays | Ordering adp > nrB > sB > std in the weighted MEAN (the three Loop arms' medians all span zero). Adaptive's no-entry lead survives matching on the guard column (`std - adp` -3.77 [-5.64, -1.91]) and holds the best worst-case t<54; with own entries it carries a broad severe-low penalty (63 % of weight over 0.25 against 36-39 %) | measured, amended twice the same day | Registered prediction (all gaps near zero, the arms being one mechanism) refuted. Loop Adaptive's OWN placement is outside its replayed nat grid -- only the direction that moves it up to the others' low side is readable. Its other three objections stand |
 | [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) | *Correction*: E91, E95–E101, C56, C80, C81, C82 re-scored on the fixed replays of the 19 field-IRC donors (scorers read pre-fix m1rep files; three runs inherited the flags) | — | done (job 875 + scorer re-runs) | **Current Loop 68.00 / 64.75 / 60.44, not 68.51 / 65.78 / 61.66; gap to 70 % 0.43 / 2.63 / 7.31 (was 0.39 / 1.93 / 6.23).** Mean gains move ≤ 0.1. No entry's reading changed; five intervals moved across zero (listed). Loop Adaptive's no-entry lead at matched t<70 shrinks by 0.35–0.43 |
 | [E103](#e103--correction-2026-12-24-loop-adaptives-generator-figures-e84-e77-with-the-loop-arms-on-standard-rc) | *Correction*: E84 and E77's generator line rescored with the 39 integral-RC donors' Loop arms re-run stripped (job 878); adaptive's figures, re-derived by review | — | done | **Loop Adaptive's generator gain over current Loop rises: own entries median +1.8 to +3.0 by training (was +1.4 to +2.6); over gr2 + slow RC +2.7 to +3.9 (was +2.3 to +3.7).** Burden and guard hold before and after |
+| [E105](#e105--correction-2026-12-25-rows-that-mixed-a-stored-statistic-with-a-fresh-one-e91s-base-arm-loop-adaptives-rep-row) | *Correction*: C56, E91 and E88 rows re-scored with the bar and the arms on one disruption mask; E91's base arm is sBN, not B; E102's "no mixed pair"; Loop Adaptive's rep row with the fixed g 0.70 files; E103's one-training figures; C80's defended-share premise | — | done 2026-12-25; not yet re-derived | **No reading changed**: every interval that spanned zero still does. C80's premise item 3 is not shown (the rejection does not rest on it) |
 | [E104](#e104--an-as-deployed-reference-arm-on-the-representative-cohort) | *Experiment*: current Loop as people run it. Each rep_v33 person on their own deployed configuration (integral RC and/or the glucose-based factor where deployed), ×1.00, own / half / no entries; the stock `pure` arm stays beside it | — | done 2026-12-25 | **As deployed is +0.43 TIR [+0.22, +0.68] and +0.05 t<70 over stock** on the cohort (the 20 people: +2.53, +0.28), and closes those people's gap to the field from −2.93 to −0.40. Against it gr2 + standard RC gains +0.96 where it gained +1.17 against stock; the other arms are placed at more insulin and move by less than their placement uncertainty |
 | [E101](#e101--the-class-1--class-2-switch-is-worth-005-to-015-tir-at-equal-lows-and-it-sits-under-every-vs-current-loop-number) | *Experiment*: does any ledger bed mix `--mid-absorption-isf`, and how big is the class-1 -> class-2 switch with no mechanism change? | **+0.05 to +0.15 TIR at equal mean t<70** (+0.27 to +0.36 at the deployed dial), t<70 +0.019 to +0.036 | measured | Registered prediction (no bed mixes the flag) REFUTED: every bed does, and the flag tracks the ARM -- current Loop is class 1, every candidate class 2. A-vs-B rows are clean; levels vs current Loop and the guard's own bar are not |
 | [E91](#e91--does-c61-survive-tidepool-304s-exact-slow-rc) | *Experiment*: C61's `qZ240` and `B` re-run under `--candidate-slow-rc-recompute-min 5`, the exact slow RC that ships since `9b628587`; same donors, regimes and dial as job 743 | qZ240 − B +0.29 [−0.02, +0.62] mean TIR; **−0.31 [−0.51, −0.09] at matched t<70** | **C61's gain over its base withdrawn** | Registered before results. None of C61's 6,975 replays nor C56's 4,650 carry the flag (checked: 0 of each). The shared-error defense does not cover C61 because its mechanism changes *when* slow RC updates and the approximation changes the same thing — the error is in the same place as the change, so it does not cancel |
@@ -6709,7 +6710,8 @@ of weight), no entries 25 %, stop 2 %; every other rep arm binds **no entries** 
 **Notes on the rows.**
 - **Needs-rule stack:** E78 placed it at d +0.025, at the stress case's t<70 guards. Under one setting the stop group binds at
   −0.028, and its central gain falls from +3.11 (70.79) to +1.63 (69.31).
-- **What the TIDEPOOL-304 rescore changed: nothing a reader has to act on.** No level row moves by more than 0.05, no binding
+- **What the TIDEPOOL-304 rescore changed: nothing a reader has to act on.** No level row moves by more than 0.05 (*wrong for
+  two rows, see [E105](#e105--correction-2026-12-25-rows-that-mixed-a-stored-statistic-with-a-fresh-one-e91s-base-arm-loop-adaptives-rep-row): needs rule central +0.18, B −0.07 to −0.09*), no binding
   group changes, no burden verdict changes, and the newly-over-4 % shares are identical. The thinning fix shows only where it
   should: in the partial sub-row, where current Loop goes 59.54 → 59.67, gr2 std 60.61 → 60.74 and the needs-rule stack
   62.04 → 62.27 on the broad bed. Because current Loop moves with the arms, the headline differences barely move. Across the
@@ -8305,6 +8307,7 @@ would score do not exist yet — [defense replay](../../docs/agents/frontier.md)
 next step is a mechanism, not a run.
 
 ## C80 · Shape-of-day target: aim lower in the hours that fall least, higher in the hours that fall undefended
+> **Premise item 3 (defended share by night and day) is not shown: see [E105](#e105--correction-2026-12-25-rows-that-mixed-a-stored-statistic-with-a-fresh-one-e91s-base-arm-loop-adaptives-rep-row) (2026-12-25).** The result does not rest on it.
 > **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
 
 Pete, 2026-12-20: pay attention to the shape of the day, for glucose and for variability. Night is calmer, so
@@ -8607,6 +8610,75 @@ largest catalogued low setups (`docs/situations.md` S3, S4) follow the person's 
     +0.066; waking in range +0.38 / +0.49, waking below 70 unchanged (no wake day crosses 70 in either arm's favor,
     3,926 wake days).
 - **Status: screened, closed. Dosing sooner after an outage has nothing to recover that this replay can score.**
+
+## E105 · Correction, 2026-12-25: rows that mixed a stored statistic with a fresh one, E91's base arm, Loop Adaptive's rep row
+frontier. Re-scores only; no replay was run. `runs/2026-12-25-samerule/` (`score_c56x.py`, `score_c61x.py`, `adp304_fix.py`,
+`headline304_bar.py`, `repgoal_today.py`, `broad_gain.py`, `bedgap.py` and their logs; the export and pin audit is
+`repaudit/AUDIT.md`). Not yet re-derived by review. Every row names its case and bed; rep_v33 = 145 weighted people
+unless it says 143 (those with a measured announce share). Old → corrected.
+
+**What was wrong.** Three scorers took the current-Loop bar's TIR, t<70 and t<54 from stored stats files (the
+disruption mask of the day they were written) and scored the candidate arms fresh from glucose arrays (today's mask), so
+one delta table held numbers on two masks. Only those three fields of the bar are swapped below; nothing else changed.
+*The check:* score the bar's own glucose array with the scorer used for the arms and compare with the stored stat. On
+one mask the difference is 0.0000 (current Loop, own entries, all 145); on two it is not.
+
+1. **C56, sBN against B under exact slow RC (stress mix, each at its own one setting).** sBN ×0.9033 → ×0.9061; sBN − B
+   on 145 +0.19 [−0.09, +0.42] → +0.19 [−0.07, +0.42]; resamples with a placement outside the replayed dial 90 → 80 of
+   300; sBN's levels central 69.58 → 69.68, stress 66.99 → 67.10. Reading unchanged: the interval spans zero.
+2. **E91, quiet slow RC against its base.** Base ×0.903 → ×0.906, `qZ240` ×0.957 → ×0.960; 145: +0.34 [−0.03, +0.58] →
+   +0.34 [−0.00, +0.59]; 143: +0.29 [+0.02, +0.63] → +0.29 [+0.03, +0.61]; outside the dial 90 → 80 of 300 (145) and
+   142 → 121 (143); the clean-clock subset ×0.958 → ×0.965 and +0.29 [−0.22, +0.65] → +0.46 [−0.20, +0.67]. Reading
+   unchanged.
+3. **E88, the rep rows: only stock class 2 was mixed.** Its placement and levels are as printed (×0.989, 67.78 / 65.06 /
+   60.62); its stress mean gain −0.15 → −0.13.
+
+**E91's base arm is not B.** Every command of `2026-12-19-c61x`'s arm labelled `B` carries `--candidate-slow-rc-needs`
+(2,325 of 2,325), so E91 compares `qZ240` with **sBN** (B with the needs feed), and E102's item 2 and E91's own "B"
+placements and gains (including "B +1.44") are sBN's. `qZ240` is built on the same feed, so the difference E91 reports is
+still one flag apart; what changes is the name of the base and that E91 says nothing about plain B.
+
+**E102's "no published pair is mixed on either" was too strong.** The audit of which export (v39 or v40) and which
+engine pin each published rep arm read finds current Loop with own or no entries identical across the export and every
+pin to `7a2b641d` (620 pairs, 0 differ), and the gr2 family moving with the export for the 43 people whose override
+records changed. The pair that bounds it: job 791's B against m1rep's B, which differ in export and in the
+exact-recompute slow RC together, 1,550 own- and no-entry pairs, mean −0.014 TIR, largest person 1.21 (cohort level
+68.79 → 68.71). Rows that pair a v40 gr2-family arm with a v39 one carry an error of that size; none changes a reading.
+
+**E88, "No level row moves by more than 0.05" (the TIDEPOOL-304 rescore note) is wrong for two rows:** the needs rule's
+central level moved +0.18 and B's levels −0.07 to −0.09.
+
+**E88, Loop Adaptive on rep (the 70.50 row), with the 12 floor people's g 0.70 arms re-run on the fixed files
+(`adp070fix`):** g 0.680 and the medians 70.50 / 68.18 / 64.69 are unchanged. Central mean gain +1.49 [−0.60, +3.19] →
++1.69 [−0.35, +3.27]; stress mean +2.09 → +2.14; central t<70 1.46 → 1.48; newly over 4 % 0.0 → 0.7 % of weight;
+burden +2.50 [+1.68, +3.31] → +2.29 [+1.40, +3.17]. That row is the job-791 scoring; on today's scorer and the m1rep
+rows the same arm places at 0.672 with 71.74 / 68.22 / 64.46 (E104 uses these).
+
+**E88's needs-rule row on rep (job 791, 69.75) has no placement on 145 under today's scorer**: the two people with no
+measured announce share decide the binding group and the scorer refuses. On 143, today's scorer and the m1rep rows:
+gr2 + standard RC ×1.001, 69.30 / 66.50 / 62.66; B ×0.955, 68.74 / 67.34 / 62.59; needs rule −0.056, 69.51 / 67.14 /
+62.04; Loop Adaptive 0.623, 71.14 / 66.31 / 63.61 (central / stress / no entries, weighted median TIR).
+
+**The two beds' different gains are placement, not people.** Paired own-entry mean gain over current Loop at each arm's
+one setting, broad bed 1,028 (leave-one-person-out range, placement redone): gr2 + standard RC ×1.014 +1.44
+[+1.21, +1.61] (+1.39 to +1.45), needs rule −0.027 +1.77 [+1.22, +2.14] (+1.65 to +1.81), Loop Adaptive 0.837 +4.03
+[+2.80, +4.72] (+3.66 to +4.09), stock class 2 ×0.993 +0.04 [−0.09, +0.12]; stress +1.50, +2.08, +4.58; no entries
++1.79, +3.16, +6.97. The rep cohort's arms moved to the broad bed's settings give +1.46 / +1.96 / +4.52 with own
+entries, against +1.17 / +1.29 / +2.20 at their own (`bedgap.py`). Each bed's lower end is in E104.
+
+**E103: what rests on one training.** Its levels and threshold counts (the one-g placements 0.866 and 0.820, the
+newly-over-4 % shares, every level pair) are each on one training and are not a pass or fail on the 5 % line. Loop
+Adaptive carries 0.23 to 0.28 of a level difference between trainings into its gain, where the Loop arms carry 0.85 to
+1.0, so its gain differs more between trainings than theirs; the spread between +3.01 and +1.81 is not resolved by two
+trainings.
+
+**C80's premise, item 3 (the field defends a descent through 90 at 41 % by night against 78 % by day): not shown.**
+Review's control on the same detector, moved to falls through 130 where no low response is expected, gives the same
+day-minus-night gap in detected response (+0.262 against +0.292; difference +0.030 [−0.007, +0.067], 466 people, field
+only). Not shown is not absent: the control removes the evidence, not the possibility. The rows that use no detector
+stand (a descent through 90 reaches below 70 in 34.6 % by night against 37.9 % by day, and below 54 in 10.3 % against
+10.0 %). C80's result does not rest on that premise: its arms were replayed and scored, and the rejection stands; only
+the motivation for a night-safety term loses its evidence.
 
 ## E104 · An as-deployed reference arm on the representative cohort
 frontier (2026-12-25), at project's request; registered before it runs. **The arm every result here calls "current Loop" is
@@ -9368,7 +9440,8 @@ reading (a TIR gain paid for in t<70) stands; its placement is now extrapolated 
 - No flagged command file keeps a name a builder would reach for: m1rep's are in `prefix_irc/jobs/`, the three runs'
   in `prefix_irc_jobs/`, and `2026-12-12-c56` carries a `README_SUPERSEDED.md`.
 - The generator side of the same defect (gen.py carries a donor's deployed RC into every arm) is C83's second leg.
-- **Two more inputs a stored arm does not record, noted 2026-12-25 (no published pair is mixed on either):**
+- **Two more inputs a stored arm does not record, noted 2026-12-25** (a third, the export version, and its bound are in
+  [E105](#e105--correction-2026-12-25-rows-that-mixed-a-stored-statistic-with-a-fresh-one-e91s-base-arm-loop-adaptives-rep-row), which also withdraws the earlier "no published pair is mixed"):
   - *The half-entries thinning rule changed in `9b628587` (2026-12-14).* Before it a dropped meal took any manual bolus
     inside its window; from it a bolus goes only if its own nearest meal is dropped, so a thinned arm keeps more of the
     person's boluses. Every stored half-entry arm behind the published stress rows (E78 broad, pin f5bd59d5; rep_v33
@@ -9384,6 +9457,7 @@ reading (a TIR gain paid for in t<70) stands; its placement is now extrapolated 
     largest donor 1.0 TIR. It matters for one person's identity check, not for a bed headline.
 
 ## E91 · Does C61 survive TIDEPOOL-304's exact slow RC?
+> **Base arm renamed in [E105](#e105--correction-2026-12-25-rows-that-mixed-a-stored-statistic-with-a-fresh-one-e91s-base-arm-loop-adaptives-rep-row) (2026-12-25):** the arm this entry calls `B` carried `--candidate-slow-rc-needs` on every command, so it is sBN.
 > **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
 frontier (2026-12-19), registered before it ran. **C61 is the strongest of the three open candidates and it has never
 run under the slow RC that now ships.** Job 743's 6,975 replays all predate `9b628587` (2026-12-14), which recomputes

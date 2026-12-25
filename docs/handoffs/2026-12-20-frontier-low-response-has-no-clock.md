@@ -17,6 +17,12 @@ only where their lows sit in the same depth bands and hours, checked per compari
 `low_placement.premise_check` (C80's pilot: `holds` in 36 of 36 cells). The request to read night rows
 under `--low-response curve` is withdrawn. The body fix is TIDEPOOL-364.
 
+**Correction, 2026-12-25.** The table's rows that depend on the defense-onset detector (a defense onset follows, and
+the glucose and projection level at onset) are not shown: the same detector gives the same day-minus-night gap at
+falls through 130, where no low response is expected (review: +0.262 against +0.292, difference +0.030
+[−0.007, +0.067], 466 people). The carb-entry row was not controlled the same way and is open to the same objection.
+The rows that use no detector (reaches < 70, reaches < 54) stand. Ledger E105.
+
 ## What was measured
 
 Field record only, no replay: 1,066 broad-pool donors (1,030 with a `weight_cal` weight), their own CGM
