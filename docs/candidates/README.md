@@ -8822,6 +8822,23 @@ rows against stock for the lead arms are affected only through the curve of d08 
   give up integral RC or the factor when moved to them. The as-deployed column's lower end is what those 20 lose by
   switching, which the mean hides.** The statistic is recomputed, not carried, whenever an arm is re-placed.
   (`p10.py`, `p10_replace.py` and their logs.)
+  - **Broad-bed columns re-derived by review, 2026-12-25** (its own scorer, `runs/2026-12-25-review-p10/`; the rep
+    columns and the as-deployed column are not re-derived). The table reproduces. The test of separation is the
+    difference inside each resample, not whether intervals overlap: bottom tenth, needs rule minus standard RC −0.67
+    [−1.06, −0.36], Loop Adaptive minus standard RC −3.69 [−4.82, −3.16], Loop Adaptive minus needs rule −3.03 [−4.08,
+    −2.42], each the same sign in 300 of 300. The needs rule's mean over standard RC is not separated (+0.33 [−0.11,
+    +0.68]); its lower bottom tenth is. The interval covers the weighted 10th percentile in 95 to 96 % of 300
+    known-answer draws, missing mostly above, so the lower end is the more trustworthy.
+  - **A 10th percentile of noisy per-person gains reads lower than the 10th percentile of true effects.** Review's
+    split of each person's window (half entries, nearest dial point, 1,023 people): the gain correlates +0.78 to +0.83
+    between halves, and with the noise taken out the bottom tenths in that case are about −0.25, −0.40 and −3.47
+    (standard RC, needs rule, Loop Adaptive). Order and gaps stand; for Loop Adaptive 9.9 % of weight loses more than 3
+    points in both halves.
+  - **The bottom tenth on TIR is a trade, not a loss on both measures.** Under Loop Adaptive those people's time below
+    70 falls by 1.93 points against 0.52 for the bed; they start well (current-Loop TIR 75.0 against 66.5) and lose
+    range on the high side. The same pattern, smaller, holds for the other two arms, and the losers are partly the same
+    people (64 in the bottom tenth of both standard RC and the needs rule; gain falls with current-Loop TIR, rank
+    correlation −0.43, −0.48, −0.56).
 - **B has no placement against the as-deployed reference on 145** until the cohort's rule for people with no measured
   announce share is settled (project's); as-deployed gains are quoted on 143 with the 145 figure beside.
 - **Limits.** Deployed RC is the window majority; a person who changed RC mode inside the window is replayed on one mode.
