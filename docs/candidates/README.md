@@ -8678,7 +8678,7 @@ adds the second reference arm, named apart as the naming rule requires: **as dep
   identical with the intervening flags off. Twiist's deployed controller is represented by stock Loop on temp basal, as in
   `pure`; the residual against the field for that group is not addressed here.
   Replayed glucose has no floor in these replays; removing episodes that go below 20 mg/dL moves placed gains on this
-  bed by about 0.1 (`runs/2026-12-25-samerule/floor_place.py`), in both references alike, and is not applied here.
+  bed by about 0.1 against stock (`runs/2026-12-25-samerule/floor_place.py`); not measured against as deployed, not applied here.
 - **Where.** `runs/2026-12-25-asdeployed/` (`mk.py`, `people.csv` with each person's pin, `jobs/commands.tsv`, `score.py`,
   `score.log`, `score143.log`, `own_entries_rows.csv`).
 
