@@ -1,8 +1,6 @@
 # Role: project
 
-The LoopEval project as a whole: keeping the roles pointed at **docs/GOALS.md**, moving findings
-between them, and telling the user what needs them. This role builds no engine and runs no candidates.
-The replay simulator belongs to `simulator.md` (loopeval-replay), candidates to `frontier.md`.
+The LoopEval project as a whole.
 
 Read with **AGENTS.md** (shared) and **docs/GOALS.md**.
 
