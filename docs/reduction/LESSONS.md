@@ -2215,3 +2215,8 @@ sibling directory leaves every downstream script reading the old files without a
    - Removing a term from a multiplicative scale changes the cohort's mean dose; a fixed-setting comparison needs the
      variant renormalized to the same mean, or it measures "more insulin".
    - `runs/2026-12-25-adaptive-scale-term/`.
+   - **After review (interim, 2026-12-26; figures reproduce):** say "at equal cohort scale (geometric mean)", not "equal
+     dose": commanded units are 1.3 % higher under the renormalized variant and delivered insulin was not stored. About
+     half of the +1.43 comes from the 30 floor people; the other 115 are +0.87 [-0.06, +1.82]. Lesson 64's -0.92 is
+     near-automatic (shifting each current-Loop trace by its mean change alone gives -0.87) and is not separate evidence.
+     Check: before quoting a correlation between two summaries of one trace, compute it for a pure shift.
