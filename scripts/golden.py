@@ -48,6 +48,11 @@ SLOWRC = ["--candidate-slow-rc-tau-min", "1440", "--candidate-slow-rc-gain", "0.
 # Decision-time replay at package defaults (class 2): the correction anchors at the prediction start.
 DTR_PKG = ["--decision-time-replay", "--no-clip-in-progress-temp-basal"]
 W = ("2026-09-04T02:00:00Z", "2026-09-08T00:00:00Z")      # 22 h lead + 3 days, as the frontier harness
+# Per-local-hour needs and correction-range offsets. Deliberately NOT flat and not smooth: a value
+# changing at a local-hour boundary is what a splitter gets wrong, and a profile of all-equal hours
+# would pass whatever the hour derivation returned.
+HOURLY_NEEDS = ",".join(["0.80"] * 6 + ["1.15"] * 5 + ["1.00"] * 10 + ["0.90"] * 3)
+HOURLY_TARGET = ",".join(["-10"] * 6 + ["0"] * 12 + ["5"] * 6)
 
 # Each case: donor export (alias, or "@input" for a dir under GOLDEN/inputs), window, flags. "{in}" in a
 # flag is replaced by GOLDEN/inputs, "{data}" by the donor's export dir.
@@ -72,6 +77,17 @@ CASES = {
     "frontier_slowrc":   dict(alias="i008", flags=FRONTIER + GR + SLOWRC),
     # Thinned entries: half the logged meals dropped, each with the manual boluses nearest to it.
     "frontier_thin":     dict(alias="i008", flags=FRONTIER + VERBATIM_BOLUS + ["--candidate-carb-keep-fraction", "0.5"]),
+    # Per-local-hour multipliers and target offsets: the three flags that derive a LOCAL HOUR, so the
+    # one case that covers the hour-splitting in applySensitivityScaling / applyDoubleScaling and the
+    # hourly target shift. The zone is pinned in the case because i008's v32 export carries neither
+    # scheduleTimeZoneIdentifier nor utcOffsetTimeline, so without it the run is refused, by design.
+    # Recorded from the pre-TIDEPOOL-358 build, whose splitters walked hours with Calendar: this case
+    # is the evidence that LocalClock reproduces them on a fixed zone rather than merely builds.
+    "hourly":            dict(alias="i008", flags=FRONTIER + ["--local-timezone", "America/Chicago",
+                                "--candidate-needs-hourly", HOURLY_NEEDS,
+                                # `=` because the value starts with a negative number, which the
+                                # argument parser would otherwise read as the next option.
+                                "--candidate-target-hourly=" + HOURLY_TARGET]),
     # Settings edit replayed: the candidate runs the other window's schedules (Experiment 1).
     "candidate_schedules": dict(alias="i005", window=("2026-06-09T02:00:00Z", "2026-06-13T00:00:00Z"),
                                 flags=FRONTIER + ["--candidate-schedules-json", "{in}/i005_0619_pre.json"]),
@@ -150,6 +166,12 @@ def run_case(name, bin_path, mode, outdir: Path):
     return name, trace, None, time.time() - t
 
 
+# Top-level trace fields that say where and with what a run was made (host, binary hash, input hashes),
+# not what it computed. They differ between every two builds by construction, so comparing them would
+# fail every check; a changed input shows up in the numbers.
+PROVENANCE = {"inputs"}
+
+
 def diff(a, b, path="", out=None, limit=8):
     """First `limit` differing leaves of two JSON values, and the largest numeric difference."""
     if out is None: out = dict(paths=[], n=0, maxabs=0.0, where="")
@@ -158,6 +180,7 @@ def diff(a, b, path="", out=None, limit=8):
         if len(out["paths"]) < limit: out["paths"].append(f"{path}: {str(a)[:60]} -> {str(b)[:60]}")
     elif isinstance(a, dict):
         for k in sorted(set(a) | set(b)):
+            if path == "" and k in PROVENANCE: continue
             if k not in a or k not in b:
                 out["n"] += 1
                 if len(out["paths"]) < limit: out["paths"].append(f"{path}/{k}: {'missing in new' if k not in b else 'new key'}")

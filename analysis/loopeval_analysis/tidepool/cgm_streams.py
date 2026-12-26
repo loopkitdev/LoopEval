@@ -31,9 +31,16 @@ quality() adds the other checks, on the kept stream:
 from __future__ import annotations
 
 import bisect
+import datetime as _dt
 from collections import Counter, defaultdict
 
 import numpy as np
+
+def _iso_ms(ms):
+    """UTC ISO for a ms epoch, matching etl's `_iso` so cgm_quality.csv's end column is uniform."""
+    return _dt.datetime.fromtimestamp(ms / 1000.0, _dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.") \
+        + f"{int(ms) % 1000:03d}Z"
+
 
 MIRROR_S = 90          # a mirror reports the same sample within 90 s ...
 MIRROR_MGDL = 2.0      # ... and within 2 mg/dL (mmol rounding)
@@ -56,7 +63,7 @@ def select(readings, anchors):
     Loop's bgForecast[0] per decision. Returns (kept readings [(t_ms, mgdl)] sorted, report rows, summary)."""
     r = sorted(readings, key=lambda x: x[0])
     if not r:
-        return [], [], dict(sensors=0, conflict_hours=0, dropped=0, unresolved_hours=0)
+        return [], [], dict(sensors=0, conflict_hours=0, dropped=0, unresolved_hours=0, sensor_runs=0)
     t = np.array([x[0] for x in r], np.int64); v = np.array([x[1] for x in r], float)
     lab = [x[2] for x in r]; org = [x[3] for x in r]
     kind_of = {}
@@ -156,8 +163,27 @@ def select(readings, anchors):
             unresolved += 1
             report.append(dict(hour_ms=int(h * HOUR), kind="interleaved_unresolved", sensors="", kept="",
                                reason="alternating increments", anchors="", readings=str(len(x) + 1)))
+    # 5. sensor timeline: one row per contiguous run of the KEPT stream's physical sensor. Named
+    #    `type#index` like every other name here, so a change WITHIN one family is datable without any
+    #    label leaving this process -- twenty successive G7s are Dexcom#1..Dexcom#20, which is what a
+    #    sensor-change axis needs and a family string cannot give (two successive G7s are both
+    #    "Dexcom_G7"). Emitted for every donor, single-sensor ones included: before this, a donor with
+    #    no conflict hour had no device record anywhere in its export (336 of 478 in the 2026-12 pool).
+    #    Successive labels are NOT a conflict (see the no-overlap rule in step 3), so a swap reaches here
+    #    as two runs rather than as a two_sensors hour.
+    ks = [sn for sn, k in zip(sensor, keep.tolist()) if k]
+    kt_l = kt.tolist()
+    start_i = 0
+    for i in range(1, len(ks) + 1):
+        if i == len(ks) or ks[i] != ks[start_i]:
+            report.append(dict(hour_ms=int(kt_l[start_i]), kind="sensor_run", sensors=names[ks[start_i]],
+                               kept=names[ks[start_i]], reason=f"{i - start_i} readings", anchors="",
+                               readings=_iso_ms(int(kt_l[i - 1]))))
+            start_i = i
     report.sort(key=lambda d: d["hour_ms"])
-    summary = dict(sensors=len(names), conflict_hours=conflict, dropped=int((~keep).sum()), unresolved_hours=unresolved)
+    summary = dict(sensors=len(names), conflict_hours=conflict, dropped=int((~keep).sum()),
+                   unresolved_hours=unresolved,
+                   sensor_runs=sum(1 for d in report if d["kind"] == "sensor_run"))
     return list(zip(kt.tolist(), kv.tolist())), report, summary
 
 

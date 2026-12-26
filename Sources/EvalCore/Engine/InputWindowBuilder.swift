@@ -52,6 +52,11 @@ struct InputWindowBuilder: Sendable {
     let therapyTimeline: TherapyTimeline
     let config: EvalConfig
 
+    /// What local hour it was for the person, for the per-local-hour multipliers. Computed rather
+    /// than stored so the 16 construction sites stay memberwise; `LocalClock.init` is a scan of the
+    /// offset rows and nothing at all when there is no timeline.
+    var clock: LocalClock { config.localClock }
+
     // MARK: – Build input for time t
 
     /// Returns a `PredictionInput` suitable for calling `generatePrediction(start: t, ...)`.
@@ -533,7 +538,7 @@ struct InputWindowBuilder: Sendable {
     /// Apply `config.sensitivityMultiplier` and (optionally) per-local-hour
     /// multipliers from `config.sensitivityHourlyMultipliers` to a sensitivity
     /// slice. When hourly multipliers are present, each entry is split at
-    /// local-hour boundaries (per `config.localTimezone`) so the appropriate
+    /// local-hour boundaries (per `config.localClock`) so the appropriate
     /// per-hour multiplier applies to each piece.
     /// The hourly split walks every hour of every entry, and a flat profile is ONE entry spanning the
     /// whole dataset (90 days: ~2,000 local hours per call, several calls per step), so on that path
@@ -549,7 +554,7 @@ struct InputWindowBuilder: Sendable {
             clipped,
             globalMultiplier: config.sensitivityMultiplier,
             hourlyMultipliers: config.sensitivityHourlyMultipliers,
-            timezone: config.localTimezone
+            clock: clock
         )
     }
 
@@ -562,7 +567,7 @@ struct InputWindowBuilder: Sendable {
         // CR ÷ h (hourly needs): more needs → smaller carb ratio → more insulin per carb.
         let hourly = config.needsHourlyMultipliers.map { $0.map { 1.0 / $0 } }
         return Self.applyDoubleScaling(slice, globalMultiplier: config.carbRatioMultiplier,
-                                       hourlyMultipliers: hourly, timezone: config.localTimezone)
+                                       hourlyMultipliers: hourly, clock: clock)
     }
 
     /// Global + per-local-hour scaling of a Double schedule slice (basal, CR); split at
@@ -571,25 +576,20 @@ struct InputWindowBuilder: Sendable {
         _ slice: [AbsoluteScheduleValue<Double>],
         globalMultiplier: Double,
         hourlyMultipliers: [Double]?,
-        timezone: TimeZone
+        clock: LocalClock
     ) -> [AbsoluteScheduleValue<Double>] {
         if globalMultiplier == 1.0 && hourlyMultipliers == nil { return slice }
         guard let hourly = hourlyMultipliers, hourly.count == 24 else {
             return slice.map { AbsoluteScheduleValue(startDate: $0.startDate, endDate: $0.endDate,
                                                      value: $0.value * globalMultiplier) }
         }
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = timezone
         var out: [AbsoluteScheduleValue<Double>] = []
         let eps = 1e-9
         for entry in slice {
             var t = entry.startDate
             while t < entry.endDate {
-                let localHour = cal.component(.hour, from: t)
-                let comps = cal.dateComponents([.year, .month, .day, .hour], from: t)
-                guard let topOfHour = cal.date(from: comps) else { break }
-                let nextHour = cal.date(byAdding: .hour, value: 1, to: topOfHour) ?? entry.endDate
-                let chunkEnd = min(nextHour, entry.endDate)
+                let localHour = clock.hour(at: t)
+                let chunkEnd = min(clock.nextHourBoundary(after: t), entry.endDate)
                 let scaled = entry.value * globalMultiplier * hourly[localHour]
                 if let last = out.last, last.endDate == t, abs(last.value - scaled) < eps {
                     out[out.count - 1] = AbsoluteScheduleValue(startDate: last.startDate, endDate: chunkEnd, value: last.value)
@@ -611,6 +611,6 @@ struct InputWindowBuilder: Sendable {
         // basal × h (hourly needs).
         return Self.applyDoubleScaling(slice, globalMultiplier: config.basalRateMultiplier,
                                        hourlyMultipliers: config.needsHourlyMultipliers,
-                                       timezone: config.localTimezone)
+                                       clock: clock)
     }
 }

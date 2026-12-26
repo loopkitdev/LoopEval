@@ -201,7 +201,51 @@ def jump_signature(cgm: pd.Series, events: np.ndarray) -> dict:
 
 def local_offset(alias: str, ice_root: Path = Path.home() / ".loop-eval/ice_v32") -> pd.Series:
     """The donor's UTC→local offset (minutes) over time, from the ICE steps table's local `hour` (the export
-    itself is UTC and carries no zone). Indexed by naive UTC time; changes at DST and travel."""
+    itself is UTC and carries no zone). Indexed by naive UTC time; changes at DST and travel.
+
+    **Screened across all 206 pilot donors, 2026-12-21** (ice, plus the segment check here): 0 errors,
+    0 empty, every value a multiple of 15. Mode offsets land on real zones (-420..-240, +60..+180,
+    +480, +660, and one -150 = Newfoundland, a legitimate half-hour zone). 128 donors on one offset,
+    56 on two (DST), 22 on three or more; 46 look like travelers. **This is a plausibility screen, not
+    a validation** — no donor here has an independently known zone, so it says the offsets are
+    well-formed and land on real zones, not that they are right.
+
+    **Do NOT add a minimum-dwell filter to collapse short segments.** 33 of 477 segments last under
+    two days and were read as artifacts of this function's own 25-row centered median. They are not:
+    at the pool's ~12 steps rows per hour that window spans **2.08 hours**, while the shortest such
+    segment is **19.25 h and the median 47.8 h** — nine to twenty-three times the smoother's footprint,
+    which therefore cannot manufacture them. They also sit in marginally *denser* input than the long
+    segments (12.02 against 11.77 rows/h), the opposite of a recovery artifact. A one- or two-day
+    offset excursion is ordinary travel (a day trip across one boundary is exactly a 60-minute
+    excursion, and 16 of 31 are 60 minutes). What cannot be told apart from here is travel versus a
+    device whose own clock was wrong for a day — but a dwell filter does not separate those either, it
+    deletes both.
+
+    **The TIMING of a change is quantized to the UTC day. 265 of 271 changes across all 206 donors
+    land within 10 minutes of 00:00 UTC (98 %)**, so durations are whole-day multiples: 47.92 h is two
+    UTC days minus one 5-minute step, 23.92 h is one. That accounts for 29 of the 33 short segments
+    sitting within 10 minutes of exactly 24 or 48 h, and for 299 of 444 long segments — 67 % — doing
+    the same.
+
+    **Once changes are pinned to 00:00 UTC the LOCAL hour of a change is an identity, not an
+    observation: it equals the offset.** The clusters at 17-21h are the American donors (-420..-240)
+    and those at 01-03h the European ones (+60..+180) — the same event on two clocks. An earlier
+    version of this docstring read the 01-03h group as "consistent with DST at 02:00, so those are
+    real"; **that is wrong and carries no information about DST either way** (ice, 2026-12-21).
+
+    **And the zero at local midnight was the signature of the mechanism, read here as evidence against
+    it.** Per-calendar-day stamping was ruled out on the grounds that no change falls near local
+    midnight — but the stamped day is the UTC day, so local midnight is exactly where a change can
+    never be, away from offset 0. **Name whose calendar a periodicity is periodic in before ruling it
+    out**: the same changes on two clocks give opposite verdicts, and the clock tested was not the one
+    the pipeline uses.
+
+    **What follows for a caller.** The recovered ZONE is sound and nothing here dents it. A
+    transition's TIME is quantized to the UTC day and carries no sub-day information, so do not build
+    anything keyed to the moment of a change; a one- or two-day excursion's boundaries are not resolved
+    to the hour, and **the smallest resolvable excursion is one UTC day.** For hour-of-day aggregates
+    over months this is immaterial; for anything keyed to a transition it is disqualifying.
+    """
     s = pd.read_parquet(ice_root / "steps" / f"{alias}.parquet", columns=["t1", "hour"]).sort_values("t1")
     t = s.t1.dt.tz_convert("UTC").dt.tz_localize(None)
     utc_min = t.dt.hour * 60 + t.dt.minute + t.dt.second / 60.0

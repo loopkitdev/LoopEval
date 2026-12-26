@@ -1,6 +1,6 @@
 # Before blaming a low-side defense, measure the descent into the low
 
-**From:** project, on earned's job 811 and its follow-up (`runs/2026-12-16-earned-rvse/descent.py`)
+**From:** project, on job 811 and its follow-up
 **To:** ice, additive, and anyone fitting or front-loading a low-side response
 **Status:** one body's measurement, with a structural hypothesis demoted to untested. **Corrected 2026-12-17** —
 see *What this file said first* at the end. If you read the earlier version, the check it gave you mis-diagnoses.
@@ -34,7 +34,7 @@ fault, and the repair it suggests — front-loading the response — cannot fix 
 
 ## Two traps worth more than the finding
 
-**A mean-preserving fit makes a new term's disturbance worse everywhere the term is inactive.** `earned.fit`
+**A mean-preserving fit makes a new term's disturbance worse everywhere the term is inactive.** The staged body's fit
 takes the kernel's mean contribution back out of the baseline to preserve the overall mean, so **adding the
 low-response kernel made the descent *steeper*** — −50.3 to −56.4, and the >40 mg/dL share 48.0 % to 54.1 %. The
 term that defends lows also lowers the disturbance between them. That is a property of the fitting procedure,
@@ -66,7 +66,7 @@ turned out to have a descent fault instead. Anyone whose descent matches the fie
 ## What this file said first
 
 The first version of this file (main `fdce2d45`) led with the latency claim as established, citing the kernel
-body's 77.1 % and 51.5 % at 5 and 15 minutes as its instance, and gave step 2 above as the whole check. **Earned
+body's 77.1 % and 51.5 % at 5 and 15 minutes as its instance, and gave step 2 above as the whole check. **The harness
 withdrew that instance within the hour, having measured the descent.** The cost was real: ice had already
 re-aimed a candidate's primary axis onto front-loading because of it. Recorded here rather than silently
 rewritten, because a handoff that changed its headline is a different object from one that was always this.

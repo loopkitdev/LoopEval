@@ -10,10 +10,14 @@ state the edit acts on, level-adjusts its response ratio the L 638 way, and asks
 the residual damping tracks dispersion.  Pure pickle reads; no simulation.
 """
 import pickle
+import os
 from pathlib import Path
 import numpy as np, pandas as pd
 
-HERE = Path("/Users/pete/.loop-eval/runs/2026-10-28-additive-epool/change_e")
+# no home-directory path in committed code (AGENTS.md): the run dir, via $RESID_RUN_DIR or under $LOOPEVAL_RUNS
+HERE = Path(os.environ.get("RESID_RUN_DIR", os.path.join(
+    os.environ.get("LOOPEVAL_RUNS", os.path.expanduser("~/.loop-eval/runs")),
+    "2026-10-28-additive-epool/change_e")))
 BURN = 2880.0
 E = pd.read_csv(HERE / "events.csv")
 eids = list(E.eid)[:120]

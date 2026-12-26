@@ -35,6 +35,15 @@ public struct LowResponseModel: Codable, Sendable {
     /// How soon: + a * (p0 - P)/10 with projected glucose P = CGM + horizonMin * trend - ISF * IOB + CSF * COB
     /// (the candidate's own IOB and announced COB, scheduled ISF / CR: what the person's app shows).
     public var anticipation: Anticipation? = nil
+    /// The hours `night` is true for, on the donor's local clock, as a half-open [start, end).
+    /// Default 0..<6, the window `beta[4]` was fitted on. `Curve` carries its OWN window
+    /// (dayStartHour 7 / dayEndHour 22, so night is 22..<7) because its push curves were measured on
+    /// that one; the two are not interchangeable and neither may be moved to match the other without
+    /// refitting what reads it. State it here rather than inheriting whichever window the code path
+    /// you landed on happens to use (research, 2026-12-17). Wrapping windows are allowed: start 22,
+    /// end 7 means 22:00-07:00.
+    public var nightStartHour: Double? = nil
+    public var nightEndHour: Double? = nil
     /// Glucose effect per gram-equivalent (mg/dL), replacing the app's CSF (ISF / CR): the person's real response
     /// strength. With it, `kernel` should integrate to 1.
     public var mgdlPerGram: Double? = nil
@@ -86,9 +95,63 @@ public struct LowResponseModel: Codable, Sendable {
         public var sizeMgdl: Double     // glucose added by one treatment, mg/dL in total
         public var horizonMin: Double   // projection horizon, min
         public var resetAbove: Double   // mg/dL above level at which the episode ends
+        /// mg/dL: the projection above which an episode ENDS, decoupled from `level`.
+        ///
+        /// **nil means `level + resetAbove` — today's behavior, bit-identical.** Present so a refit can
+        /// move `level`, which is the response curve's centre, without also moving the gate that
+        /// decides an episode is under way. They were the same number until 2026-12-21, which made the
+        /// estimator unfittable (changing one changed the other) and the obvious artifact null
+        /// unbuildable: raising `level` to saturate Φ also told the body an episode was permanently in
+        /// progress, producing a body that dribbled 249 of 440 entries ≤ 5.5 min apart and read, from
+        /// the outside, exactly like a working null. See TIDEPOOL-364.
+        ///
+        /// **Verified two ways, because a knob that defaults inert and is never exercised cannot be
+        /// told from one that is ignored** (`--no-gradual-transitions-gate` was silently dropped for
+        /// weeks). Golden check 26/26 identical with the key absent; and on one donor over a month,
+        /// `gateAbove = level + resetAbove` written explicitly is **bit-identical** to leaving it out
+        /// (295 entries, 5019.3 mg/dL, same hash), while `level` 200 with the gate held **differs**
+        /// (169 entries, 12289.7 mg/dL).
+        ///
+        /// That second arm is also the uniform-defense null this unblocks: with the gate held, a
+        /// saturating `level` makes Φ reach 1 on an episode's first step, so the body delivers **one
+        /// full-size response per episode whatever the depth** — 156 of 169 entries at exactly
+        /// `sizeMgdl`, median gap 122.6 min, the other 13 being floating-point dust at 1e-14 mg/dL
+        /// (1.2e-15 % of mass). The faithful body on the same donor spreads fractions instead: 295
+        /// entries, median 12.9 mg/dL, one at full size.
+        public var gateAbove: Double? = nil
         /// Depth scaling (opt-in): each further mg/dL the projection's running minimum falls below `level` adds
         /// depthSlope mg/dL of treatment, times the probability treated so far (field: about 0.56 within person).
         public var depthSlope: Double? = nil
+        /// RESEARCH, off by default (nil or false = today's body, bit-identical). When true, a recorded-side
+        /// response is not subtracted beyond what the replayed side adds at the same step while the
+        /// replayed glucose is at or below the recorded glucose.
+        ///
+        /// Why: the body treats once per approach and not again until its projection recovers past the
+        /// gate, while the recorded side treats on the record's own schedule. A replay still low from
+        /// an earlier episode therefore adds nothing and keeps losing the person's real treatments:
+        /// on one person with the pull-back term off, from the first step under 40 to the month's end
+        /// the replayed side added 0 mg/dL and the recorded side subtracted 1,316 in 182 entries
+        /// (TIDEPOOL-364, 2026-12-25). The subtraction exists because a replay that is NOT low did
+        /// not need the treatment the record contains; a replay lower than the record needed it at
+        /// least as much.
+        ///
+        /// Written as a clamp on the NET, not a skip of the subtraction, so identity holds: there
+        /// both sides compute the same mass at the same step and the net is zero either way.
+        public var keepWhenLower: Bool? = nil
+        /// The response curve's centre and spread during the model's night window (`nightStartHour`
+        /// ..< `nightEndHour`, default 0..<6, by the DONOR's clock: `EvalConfig.localClock`).
+        ///
+        /// **nil means `level` / `sigma` at every hour — bit-identical to before these existed.**
+        /// Only the curve moves: the episode gate (`gateAbove`), size, horizon and depth slope are
+        /// shared, and an episode that runs across the boundary keeps its running minimum and the
+        /// probability already delivered, so crossing 06:00 can add mass and never removes any.
+        ///
+        /// Why night and not a general hourly table: measured against a body that responds the same
+        /// at every depth, the field's daytime response is flat (0.95-0.98 of that body's at every
+        /// band, 5,648 approaches) and only night falls away with a shallower approach (0.94 -> 0.57,
+        /// 1,840 approaches). Hours 06-07 and 22-23 were in neither fitted block. TIDEPOOL-364.
+        public var nightLevel: Double? = nil
+        public var nightSigma: Double? = nil
     }
     /// Measured-curve form (defense v3): r = interpolated push (mg/dL/h) at the CGM level, day or night by the donor's
     /// local hour (utcOffsetMin, not the host zone), x scale. Measured as forward 30-min ICE above the person's steady
@@ -201,13 +264,40 @@ public struct LowResponseModel: Codable, Sendable {
 
 final class LowResponseState {
     let model: LowResponseModel
+
+    /// Is local hour `hour` inside this model's own night window? The caller supplies the hour,
+    /// because a model file carries hours and not a zone, and because what hour it was for the PERSON
+    /// is `EvalConfig.localClock`'s answer -- the recorded offset per interval where there is one, so
+    /// a donor who travelled is not read on one zone (TIDEPOOL-358).
+    func isNight(hour: Int) -> Bool {
+        let h = Double(hour)
+        let s = model.nightStartHour ?? 0, e = model.nightEndHour ?? 6
+        return s <= e ? (h >= s && h < e) : (h >= s || h < e)   // wrapping window, e.g. 22..<7
+    }
+
     private var rng: UInt64
     private var active: [(start: Date, grams: Double, csf: Double)] = []
-    private(set) var started: [(t: Date, grams: Double)] = []
+    /// Every response the body STARTED, in mg/dL of glucose it will add (signed: a mirrored body
+    /// subtracts). Surfaced as `ClosedLoopSimResult.bodyTreatments`.
+    ///
+    /// **mg/dL on every path, enforced by `start(_:_:_:)` below.** It was not: `active` carries
+    /// (amount, factor) and this carried the amount alone, so the trigger and severe paths -- which
+    /// pre-multiplied -- wrote mg/dL while the hazard and dose paths wrote grams, into a field the
+    /// consumer labels `mgdl`. Found by `loopeval` reading the two appends side by side, 2026-12-22.
+    private(set) var started: [(t: Date, mgdl: Double)] = []
     private var cum: [Double]                                     // cumulative effect per (g × CSF) at k × 5 min
     private var fieldNext = 0
     private var trigState: [(runMin: Double, pMax: Double)] = [(.infinity, 0), (.infinity, 0)]   // [counterfactual, field]
     private(set) var gated: [(t: Date, w: Double)] = []
+    /// What the body REMOVED on the recorded side, in mg/dL, one entry per step that removed any.
+    ///
+    /// The difference forms apply `mass(replayed glucose) - mass(recorded glucose)`: the first term goes
+    /// through `start` into `started`, the second was appended to `active` with a minus sign and left no
+    /// trace. So `started` alone is one term of a difference and is NOT what reached glucose: on a replay
+    /// at the person's own needs, four people showed 2,091 to 5,780 mg/dL in `started` over a month with
+    /// the replay sitting on the record (2026-12-25, TIDEPOOL-364). Net applied = `started` - `removed`.
+    /// Written by `remove(_:_:_:)` only, so the two ledgers cannot drift from `active`.
+    private(set) var removed: [(t: Date, mgdl: Double)] = []
     private var lastSevere: Date? = nil
 
     init(_ model: LowResponseModel) {
@@ -270,17 +360,19 @@ final class LowResponseState {
         if let sv = model.severe, bg.isFinite, bg < sv.level, csf.isFinite, csf > 0,
            !(fieldBg.isFinite && bg >= fieldBg - sv.margin),
            lastSevere.map({ t.timeIntervalSince($0) >= sv.refractoryMin * 60 }) ?? true {
-            lastSevere = t; active.append((t, sv.grams, csf)); started.append((t, sv.grams * csf))
+            lastSevere = t; start(t, sv.grams, csf)
         }
         if let tg = model.trigger {
             func phi(_ z: Double) -> Double { 0.5 * erfc(-z / 2.squareRoot()) }
             func mass(_ i: Int, _ g: Double, _ tr: Double) -> Double {
                 guard g.isFinite else { return 0 }
                 let proj = g + tg.horizonMin * (tr.isFinite ? tr : 0)
-                if proj > tg.level + tg.resetAbove { trigState[i] = (.infinity, 0); return 0 }
+                if proj > (tg.gateAbove ?? tg.level + tg.resetAbove) { trigState[i] = (.infinity, 0); return 0 }
                 let prevMin = trigState[i].runMin
                 let rm = min(prevMin, proj)
-                let p = phi((tg.level - rm) / max(1, tg.sigma))
+                let lv = night ? (tg.nightLevel ?? tg.level) : tg.level
+                let sg = night ? (tg.nightSigma ?? tg.sigma) : tg.sigma
+                let p = phi((lv - rm) / max(1, sg))
                 let dm = max(0, p - trigState[i].pMax)
                 var deeper = 0.0
                 if let k = tg.depthSlope, rm < tg.level {
@@ -290,8 +382,10 @@ final class LowResponseState {
                 return dm * tg.sizeMgdl + deeper
             }
             let a = mass(0, bg, trend), f = mass(1, fieldBg, fieldTrend)
-            if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
-            if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
+            let lower = (tg.keepWhenLower ?? false) && bg.isFinite && fieldBg.isFinite && bg <= fieldBg
+            let fr = lower ? min(f, a) : f
+            if a != 0 { start(t, a, 1) }
+            if fr != 0 { remove(t, fr, 1); gated.append((t, fr)) }
             return
         }
         if let cv = model.curve {
@@ -301,8 +395,8 @@ final class LowResponseState {
             let lc = P.isFinite ? min(bg, P) : bg, lf = PF.isFinite ? min(fieldBg, PF) : fieldBg
             let a = (bg < model.gateBg ? cv.at(lc, t, trend: trend) : 0) * dtH
             let f = (fieldBg.isFinite && fieldBg < model.gateBg ? cv.at(lf, t, trend: fieldTrend) : 0) * dtH
-            if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
-            if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
+            if a != 0 { start(t, a, 1) }
+            if f != 0 { remove(t, f, 1); gated.append((t, f)) }
             return
         }
         if let hg = model.hinge {
@@ -315,8 +409,8 @@ final class LowResponseState {
             }
             let dtH = 5.0 / 60.0
             let a = rate(bg, trend, iob) * dtH, f = rate(fieldBg, fieldTrend, fieldIob) * dtH
-            if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
-            if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
+            if a != 0 { start(t, a, 1) }
+            if f != 0 { remove(t, f, 1); gated.append((t, f)) }
             return
         }
         if model.expected ?? false {
@@ -331,12 +425,12 @@ final class LowResponseState {
             let k = unit * ((model.mirror ?? false) ? -1 : 1)
             if bg.isFinite && bg < model.gateBg {
                 let h = min(cap, hazard(bg: bg, trend: trend, iobn: iobn, night: night, projected: P))
-                active.append((t, h * size(bg), k)); started.append((t, h * size(bg)))
+                start(t, h * size(bg), k)
             }
             if fieldBg.isFinite && fieldBg < model.gateBg {
                 let h = min(cap, hazard(bg: fieldBg, trend: fieldTrend, iobn: fieldIobn.isFinite ? fieldIobn : iobn,
                                         night: night, projected: PF))
-                active.append((t, -h * size(fieldBg), k)); gated.append((t, h * size(fieldBg)))
+                remove(t, h * size(fieldBg), k); gated.append((t, h * size(fieldBg)))
             }
             return
         }
@@ -349,7 +443,7 @@ final class LowResponseState {
                 let hF = fieldBg.isFinite ? hazard(bg: fieldBg, trend: fieldTrend, iobn: iobn, night: night) : e.hField
                 let w = bg.isFinite && hF > 0 ? min(1, hazard(bg: bg, trend: trend, iobn: iobn, night: night) / hF) : 1
                 gated.append((Date(timeIntervalSince1970: e.t), w))
-                if w < 1 { active.append((Date(timeIntervalSince1970: e.t), -(1 - w) * e.gcsf, 1)) }
+                if w < 1 { remove(Date(timeIntervalSince1970: e.t), (1 - w) * e.gcsf, 1) }
             }
         }
         guard model.addBack ?? true else { return }
@@ -359,7 +453,21 @@ final class LowResponseState {
         guard u < h, !model.doses.isEmpty else { return }
         var g = model.doses[min(model.doses.count - 1, Int(u2 * Double(model.doses.count)))]
         if let oc = model.overcorrect { g = min(80, max(3, g * (1 + oc * max(0, 80 - bg) / 20))) }
-        active.append((t, g, model.mgdlPerGram ?? csf)); started.append((t, g))
+        start(t, g, model.mgdlPerGram ?? csf)
+    }
+
+    /// Record a started response in BOTH ledgers, so they cannot diverge: `active` integrates
+    /// `amount x factor` over the effect curve and `started` holds that same product. Six paired
+    /// appends written separately is what let two of them pre-multiply and two not.
+    private func start(_ t: Date, _ amount: Double, _ factor: Double) {
+        active.append((t, amount, factor))
+        started.append((t, amount * factor))
+    }
+
+    /// The recorded-side counterpart of `start`: subtract `amount x factor` mg/dL and record it.
+    private func remove(_ t: Date, _ amount: Double, _ factor: Double) {
+        active.append((t, -amount, factor))
+        removed.append((t, amount * factor))
     }
 
     private func cumAt(_ sec: Double) -> Double {

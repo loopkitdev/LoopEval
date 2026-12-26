@@ -316,7 +316,10 @@ def datasets():
     if _os.path.isdir(m.WIDE_ROOT):
         out.update({d.alias: d for d in D.bddp_datasets(m.WIDE_ROOT, source="wide")})
     # The hands-off stratum. Reachable here so its raw samples can be analysed;
-    # membership in a FIGURE is decided by cohort(), which is core by default.
+    # membership in a FIGURE is decided by cohort(), whose default stratum is
+    # "modelling" -- BOTH strata with the eligibility gates applied, not "core".
+    # The gate's own columns come from screen.csv, so every bare cohort() call
+    # inherits a screen-gated donor list whatever the view is about (eda L79).
     # Every export root build.py knows about, so a view can reach any cohort
     # member's raw inputs. Adding a root to build.py and forgetting it here is
     # how vol_fit came to raise KeyError on an alias that was in cohort.csv.

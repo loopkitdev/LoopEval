@@ -2,6 +2,11 @@
 
 There are **three classes** of Loop dosing algorithm we care about. Both test users run **class 1 (Loop-main)** on their phones, so faithful *reproduction* targets class 1. Our `loopkitdev/LoopAlgorithm` fork's *default* is **class 2**. Class 3 is what we experiment with.
 
+> **The `forecast-match` subcommand named in the dated findings below was removed on 2026-12-14
+> (`bf380613`), with its `--max-cgm-age-min` and `--loop393-momentum` flags. What it did is now
+> `simulate --decision-time-replay`, which stales out cycles with `--cgm-stale-guard-min` instead.
+> The findings stand as written; only the command used to get them is gone.
+
 > **Active goal (2026-06-18):** use our LoopAlgorithm binary to **reproduce class 1 (Loop-main) exactly**. We are NOT done — the class 1→2 delta below is a *living, incomplete ledger*; we are still discovering differences by chasing the residual between our class-1-emulation and field. Exact reproduction is not yet achieved.
 
 | # | Class | ISF timing | Gradual-transitions gate | IRC | GBAF |
@@ -48,7 +53,7 @@ Our binary defaults to **class 2** (LoopAlgorithm standard). To reproduce **clas
 | Difference (class 2 default → class 1) | Flag to match Loop-main |
 |---|---|
 | ISF timing: mid-absorption → **dose-time** | `--no-mid-absorption-isf` |
-| Gradual-transitions gate: on → **off** (Loop-main has no gate; suppresses momentum + RC on >40 mg/dL steps) | `--no-gradual-transitions-gate` (a.k.a. `--loop393-momentum`) |
+| Gradual-transitions gate: on → **off** (Loop-main has no gate; suppresses momentum + RC on >40 mg/dL steps) | `--no-gradual-transitions-gate` |
 | RC mode: per user/period | `--integral-rc` for IRC periods (user1 pre-2026-04-24, user2 always); omit after |
 | IRC params: fork constant 2.0/60/180 vs Loop-main fixed (DIY Loop-main historically **5.0/90/240**; LoopKit-dev 2.0/60/180) | version-dependent — verify per period |
 | Momentum velocity cap (4.0 mg/dL/min) — present in our build; deployed Loop-main effectively uncapped | no flag yet (see Open items) |

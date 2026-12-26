@@ -159,7 +159,7 @@ public actor EvaluationEngine {
             data.therapyTimeline.sensitivity,
             globalMultiplier: config.sensitivityMultiplier,
             hourlyMultipliers: config.sensitivityHourlyMultipliers,
-            timezone: config.localTimezone
+            clock: config.localClock
         )
         let precomputed = data.precomputedInsulinInput(
             for: sweepInterval,
@@ -284,7 +284,7 @@ public actor EvaluationEngine {
             data.therapyTimeline.sensitivity,
             globalMultiplier: config.sensitivityMultiplier,
             hourlyMultipliers: config.sensitivityHourlyMultipliers,
-            timezone: config.localTimezone
+            clock: config.localClock
         )
         let precomputed = data.precomputedInsulinInput(
             for: interval,
@@ -630,7 +630,7 @@ public actor EvaluationEngine {
     /// Apply global + per-hour ISF multipliers to an absolute sensitivity timeline.
     ///
     /// If `hourlyMultipliers` is provided (24 elements), each entry is split at
-    /// local-hour boundaries (per `timezone`) and the per-hour multiplier is
+    /// local-hour boundaries (per `clock`) and the per-hour multiplier is
     /// applied on top of the global one. With `useMidAbsorptionISF = true`
     /// downstream, this means the ISF active at the time the insulin effect
     /// fires is what gets used for that effect (not ahead-of-effect).
@@ -638,7 +638,7 @@ public actor EvaluationEngine {
         _ sensitivity: [AbsoluteScheduleValue<LoopQuantity>],
         globalMultiplier: Double,
         hourlyMultipliers: [Double]?,
-        timezone: TimeZone
+        clock: LocalClock
     ) -> [AbsoluteScheduleValue<LoopQuantity>] {
         // Fast path: nothing to do
         if globalMultiplier == 1.0 && hourlyMultipliers == nil {
@@ -667,8 +667,6 @@ public actor EvaluationEngine {
         guard let hourly = hourlyMultipliers, hourly.count == 24 else {
             return sensitivity
         }
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = timezone
         var out: [AbsoluteScheduleValue<LoopQuantity>] = []
         out.reserveCapacity(sensitivity.count * 4)
         let eps = 1e-9
@@ -677,11 +675,8 @@ public actor EvaluationEngine {
             let baseValue = entry.value.doubleValue(for: unit)
             var t = entry.startDate
             while t < entry.endDate {
-                let localHour = cal.component(.hour, from: t)
-                let comps = cal.dateComponents([.year, .month, .day, .hour], from: t)
-                guard let topOfHour = cal.date(from: comps) else { break }
-                let nextHour = cal.date(byAdding: .hour, value: 1, to: topOfHour) ?? entry.endDate
-                let chunkEnd = min(nextHour, entry.endDate)
+                let localHour = clock.hour(at: t)
+                let chunkEnd = min(clock.nextHourBoundary(after: t), entry.endDate)
                 let mult = globalMultiplier * hourly[localHour]
                 let scaledValue = baseValue * mult
                 // Coalesce with previous segment if value matches and timeline is contiguous

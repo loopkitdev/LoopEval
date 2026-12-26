@@ -199,6 +199,8 @@ class Parcel:
                                    # eaten with it included); used only by the energy-rate ceiling
     q: list = field(default_factory=lambda: [0.0, 0.0, 0.0])   # mg/kg in sto1, sto2, gut
     entered: bool = False
+    pid: int = -1                  # index into Body.parcel_meta when ra_log is on; -1 = not logged
+    gid: int = -1                  # the eaten meal this parcel came from; -1 = not part of a meal (rescue, graze, ...)
 
 
 @dataclass(eq=False)
@@ -261,6 +263,8 @@ class Body:
         self.minute = 0.0
         # ground-truth bookkeeping, refreshed every step
         self.ra = 0.0                        # carbohydrate appearance, mg/kg/min
+        self.ra_log: list | None = None      # per-parcel appearance series, mg/kg/min (tool, off; see eat())
+        self.parcel_meta: list = []          # one row per logged parcel, parallel to ra_log
         self.egp = p.egp_b
         self.insulin_absorbed = 0.0          # mU/kg/min into plasma
         self.lost_mu = 0.0                   # mU/kg delivered but never absorbed (site loss)
@@ -306,6 +310,20 @@ class Body:
         self.pending.append((minute + self.form.tau, mu, dep))
 
     def eat(self, parcel: Parcel):
+        if self.ra_log is not None:
+            # ra_log (tool, off by default): one row per parcel that ever enters the stomach, and that parcel's OWN
+            # per-minute appearance from the minute it was eaten. Pure bookkeeping -- it draws nothing and changes no
+            # state the body reads, so an arm with it on must stay bit-identical in truth.bg to the same arm without it.
+            # Downstream computes totals, quantile crossings (time to 5 / 10 / 50 / 90 % of the parcel's own
+            # appearance) and windowed sums from the series, rather than this writing any derived figure.
+            parcel.pid = len(self.parcel_meta)
+            # t_log, not t, anchors the series: a parcel can be BUILT with a future nominal time (a rescue is created
+            # `treat_latency` minutes ahead, the protein parcel carries a 90-min delay), and the series starts at the
+            # first step after it was handed to the body. Anchoring on `t` misplaces those parcels, which showed up as
+            # a reconstruction of the total `ra` that was short by 0.03 % with single minutes out by 15 mg/kg/min.
+            self.parcel_meta.append((self.minute, parcel.t, parcel.gid, parcel.label, parcel.grams, parcel.kempt,
+                                     parcel.kabs, parcel.f, parcel.speed, parcel.kcal_per_g, parcel.delay))
+            self.ra_log.append([])
         self.parcels.append(parcel)
 
     # ------------------------------------------------------------------ helpers
@@ -417,7 +435,11 @@ class Body:
             else:
                 scale = cap / (cap + kcal)     # saturating (Michaelis–Menten in energy): ~first-order for small meals, toward cap for big
         for pc in self.parcels:
-            if not pc.entered: continue
+            if not pc.entered:
+                # still inside its delay: no appearance yet, but the series is indexed in minutes since the parcel was
+                # eaten, so the zeros are part of it (the eating clock and the appearance clock differ by this run-up)
+                if self.ra_log is not None and pc.pid >= 0: self.ra_log[pc.pid].append(0.0)
+                continue
             ke_ = pc.kempt * (phi if pc.hypo_sensitive else 1.0) * (ge_mult if pc.kcal_per_g > 0 else 1.0)
             n_ = len(pc.q) - 1                      # stomach stages; the last entry is the gut
             if n_ > 1: ke_ *= n_ / 2.0                 # keep the mean transit time as order rises (L 617)
@@ -430,6 +452,7 @@ class Body:
             q_[n_] += dt * (fl[n_ - 1] - a)
             pc.q = q_
             ra += a
+            if self.ra_log is not None and pc.pid >= 0: self.ra_log[pc.pid].append(a)
         if len(self.parcels) > 8:
             self.parcels = [pc for pc in self.parcels if not pc.entered or sum(pc.q) > 1e-3]
         self.ra = ra

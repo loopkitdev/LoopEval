@@ -41,7 +41,7 @@ NEEDED = {"glucose.json": 200_000, "doses.json": 50_000,
 
 WORKER = r'''
 import sys, os, json
-sys.path.insert(0, os.path.expanduser("~/dev/LoopEval/analysis"))
+sys.path.insert(0, os.environ["LOOPEVAL_ANALYSIS"])    # this checkout's analysis/, passed by the parent
 for line in open(os.path.expanduser("~/.loop-eval/databricks.env")):
     if "=" in line and not line.strip().startswith("#"):
         k, v = line.strip().split("=", 1); os.environ.setdefault(k, v.strip())
@@ -69,7 +69,8 @@ def run_one(alias: str, uid: str) -> tuple[str, bool, float, str]:
         out.mkdir(parents=True, exist_ok=True)
         p = subprocess.run([sys.executable, "-u", "-c", WORKER, uid,
                             WINDOW[0], WINDOW[1], str(out)],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True,
+                           env={**os.environ, "LOOPEVAL_ANALYSIS": str(Path(__file__).resolve().parents[1])})
         # scrub the access key out of anything we keep
         log = (p.stdout + "\n" + p.stderr).replace(uid, alias)
         log = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",

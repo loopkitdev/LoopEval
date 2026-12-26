@@ -107,6 +107,79 @@ public struct ClosedLoopSimResult: Codable, Sendable {
     public var counterfactualDoses: [EvalInsulinDose] = []
     /// The counterfactual body's ISF (nil without a counterfactual).
     public var bodyISF: BodyISFInfo? = nil
+    /// WHAT THE SIMULATED PERSON DID about an approaching low: one row per treatment the body
+    /// started, with the mass in mg/dL it ultimately adds. Empty without a counterfactual body.
+    ///
+    /// Recorded because a bed cannot otherwise answer what the body treated. Before this the events
+    /// existed only behind `LOW_RESPONSE_DUMP` on stderr, so a harness had to know to keep them:
+    /// adaptive's bed kept glucose and lost the defense on all 12,090 arms, which made "how much
+    /// outcome time does an approach of depth d generate" unanswerable there without a re-run
+    /// (2026-12-20). The depth at the trigger is deliberately NOT here -- it is a projection whose
+    /// construction has to match the consumer's sample for sample, so a consumer computes it from
+    /// the glucose series rather than inheriting a number whose window it cannot see.
+    ///
+    /// **WARNING, and the name is the problem: these are mass increments, not treatments.** See
+    /// `BodyTreatment.mgdl`. The claim this field was published with -- "records every treatment the
+    /// body started", so a refit can be checked against what the body did -- is **true of the mass and
+    /// false of the count**. Under the default body one approach yields a run of fractional entries.
+    ///
+    /// **And they are the REPLAYED side only.** The default body applies replayed-side mass minus
+    /// recorded-side mass; this list is the first term. It is not what the body added to glucose: at
+    /// identity it is thousands of mg/dL a month while the net is zero. Net = this minus
+    /// `bodyTreatmentsRecorded`, entry for entry in time. Found 2026-12-25 by review from the glucose.
+    public var bodyTreatments: [BodyTreatment] = []
+    /// The recorded-side mass the body subtracted (mg/dL per entry, same convention as
+    /// `bodyTreatments`). Summed `bodyTreatments` minus summed `bodyTreatmentsRecorded` over a window
+    /// is the response the body applied there. Empty without a counterfactual body.
+    public var bodyTreatmentsRecorded: [BodyTreatment] = []
+
+    public struct BodyTreatment: Codable, Sendable {
+        public let t: Date
+        /// ISO8601, because every other time in the trace is a string and this struct is encoded by
+        /// a writer that pre-formats its dates -- a bare `Date` here came out as a raw epoch double
+        /// beside ISO strings everywhere else, which a consumer reads as seconds since 2001.
+        public var tISO: String { ClosedLoopSimResult.isoFormatter().string(from: t) }
+        /// mg/dL this ENTRY adds, NOT grams: the body's own units, already through the
+        /// carb-sensitivity factor where one applied.
+        ///
+        /// **An entry is not a treatment under the default body, and this field's name is wrong for
+        /// it** (found 2026-12-21, after the field had been published and its meaning described to two
+        /// roles). `--low-response trigger` is a mass-EXPECTATION model, not a treat/don't-treat draw:
+        /// each step delivers `(increment in the first-passage probability) x sizeMgdl`, so one
+        /// approach produces a RUN of fractional entries summing to `delta-p x sizeMgdl`, and no entry
+        /// ever reaches `sizeMgdl`. Measured on one donor over two months: 367 entries, median
+        /// 0.0 mg/dL, max 39.4 against a `sizeMgdl` of 78.8. Under `--low-response curve` the entries
+        /// are per-step hazard-weighted partials, which is a different quantity again.
+        ///
+        /// **So: sum these to get mass the body added; do NOT count them as treatments, and do not read
+        /// one as an event.** There is no defend/don't-defend event in the default body to count.
+        public let mgdl: Double
+
+        enum CodingKeys: String, CodingKey { case t, mgdl }
+        public init(t: Date, mgdl: Double) { self.t = t; self.mgdl = mgdl }
+        public init(from d: Decoder) throws {
+            let c = try d.container(keyedBy: CodingKeys.self)
+            let s = try c.decode(String.self, forKey: .t)
+            guard let parsed = ClosedLoopSimResult.isoFormatter().date(from: s) else {
+                throw DecodingError.dataCorruptedError(forKey: .t, in: c, debugDescription: "not ISO8601: \(s)")
+            }
+            t = parsed
+            mgdl = try c.decode(Double.self, forKey: .mgdl)
+        }
+        public func encode(to e: Encoder) throws {
+            var c = e.container(keyedBy: CodingKeys.self)
+            try c.encode(tISO, forKey: .t)
+            try c.encode(mgdl, forKey: .mgdl)
+        }
+    }
+
+    /// A fresh formatter per call: ISO8601DateFormatter is not Sendable, and this is used once per
+    /// treatment -- tens of rows a run, not per step.
+    static func isoFormatter() -> ISO8601DateFormatter {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }
 }
 
 extension EvaluationEngine {
@@ -491,6 +564,40 @@ extension EvaluationEngine {
             }
             return !(nearest?.dropped ?? false)
         }
+        // Fewer or smaller manual boluses (EvalConfig.manualBolusKeepFraction / manualBolusScale): which of the person's
+        // manual boluses the candidate drops or scales. A bolus is a meal bolus when it falls inside some logged meal's
+        // [first - before, last + after] window (the thinning window), a correction otherwise.
+        let mbKeep = candidateConfig.manualBolusKeepFraction, mbScale = candidateConfig.manualBolusScale
+        let mbClass = candidateConfig.manualBolusKeepClass, mbSeed = candidateConfig.manualBolusKeepSeed
+        let mbActive = mbKeep < 1 || mbScale != 1
+        var mbMealWindows: [(a: Date, b: Date)] = []
+        if mbActive && mbClass != "all" {
+            var extent: [String: (a: Date, b: Date)] = [:]
+            for c in data.carbs where c.quantity.doubleValue(for: .gram) > 0 {
+                let k = c.revisionKey ?? String(Int(c.startDate.timeIntervalSince1970))
+                let a = Swift.min(c.startDate, c.entryDate), b = Swift.max(c.startDate, c.entryDate)
+                extent[k] = extent[k].map { (Swift.min($0.a, a), Swift.max($0.b, b)) } ?? (a, b)
+            }
+            mbMealWindows = extent.values.map { (a: $0.a.addingTimeInterval(-thinBolusBefore), b: $0.b.addingTimeInterval(thinBolusAfter)) }
+        }
+        let mbWindows = mbMealWindows
+        func mbTargets(_ d: EvalInsulinDose) -> Bool {
+            guard mbActive else { return false }
+            if mbClass == "all" { return true }
+            let meal = mbWindows.contains { d.startDate >= $0.a && d.startDate <= $0.b }
+            return mbClass == "meal" ? meal : !meal
+        }
+        func mbKeeps(_ d: EvalInsulinDose) -> Bool {
+            guard mbKeep < 1, mbTargets(d) else { return true }
+            var h: UInt64 = 0xcbf29ce484222325   // FNV-1a 64, as thinning: deterministic across runs and hosts
+            for b in Array("\(Int(d.startDate.timeIntervalSince1970))|\(mbSeed)".utf8) { h ^= UInt64(b); h = h &* 0x100000001b3 }
+            return Double(h >> 11) / Double(UInt64(1) << 53) < mbKeep
+        }
+        func mbScaled(_ d: EvalInsulinDose) -> EvalInsulinDose {
+            guard mbScale != 1, mbTargets(d) else { return d }
+            return EvalInsulinDose(deliveryType: d.deliveryType, startDate: d.startDate, endDate: d.endDate,
+                                   volume: d.volume * mbScale, insulinType: d.insulinType, automatic: d.automatic)
+        }
         // REAL IOB at each manual bolus (excluding the bolus itself), for IOB-aware passthrough.
         var realManualBolusRealIOB: [Double] = []
         // Plant behavior (v2): the plant's person (CandidatePerson.swift).
@@ -511,7 +618,7 @@ extension EvaluationEngine {
             data.therapyTimeline.sensitivity,
             globalMultiplier: candidateConfig.sensitivityMultiplier,
             hourlyMultipliers: candidateConfig.sensitivityHourlyMultipliers,
-            timezone: candidateConfig.localTimezone
+            clock: candidateConfig.localClock
         )
 
         // PHYSIOLOGY sensitivity — the ISF of the SIMULATED BODY, used to strip the
@@ -633,7 +740,9 @@ extension EvaluationEngine {
                     dose.deliveryType != .basal && !dose.automatic
                     && dose.startDate >= cfActiveStart && dose.startDate < interval.end
                     && thinKeepsBolus(dose)
+                    && mbKeeps(dose)
                 }
+                .map { mbScaled($0) }
                 .sorted { $0.startDate < $1.startDate }
 
             // IOB-aware passthrough: precompute the REAL IOB the user faced at each manual bolus
@@ -1881,13 +1990,17 @@ extension EvaluationEngine {
                     // 22:00-07:00, because that is the window ITS push curves were measured on
                     // (runs/2026-12-05-defense-v2/pushfit). Neither window may be changed to match
                     // the other without refitting what reads it; a result that moves between the two
-                    // forms moves partly for this reason. Flagged by research, 2026-12-17.
-                    // The zone is the donor's, resolved once in SimulateCommand from
-                    // --local-timezone or therapy.json's scheduleTimeZoneIdentifier; the CLI refuses
-                    // a fitted model with a non-zero beta[4] when neither exists, because before
-                    // 2026-12-17 this silently read TimeZone.current, the host machine's zone.
-                    var cal = Calendar(identifier: .gregorian); cal.timeZone = candidateConfig.localTimezone
-                    let night = cal.component(.hour, from: t) < 6
+                    // forms moves partly for this reason. Flagged by research, 2026-12-17; a model
+                    // file now states its own window in `nightStartHour`/`nightEndHour`, defaulting
+                    // to the 0..<6 this line used to hardcode, so a fit carries the window it was
+                    // fitted on instead of inheriting whichever path reads it.
+                    // The clock is the donor's, resolved once in SimulateCommand: --local-timezone, else
+                    // therapy.json's recorded utcOffsetTimeline PER INTERVAL, else its
+                    // scheduleTimeZoneIdentifier. The CLI refuses a fitted model with a non-zero beta[4]
+                    // when there is none, because before 2026-12-17 this silently read TimeZone.current,
+                    // the host machine's zone.
+                    let localHour = candidateConfig.localClock.hour(at: t)
+                    let night = lr.isNight(hour: localHour)
                     let fNow = counterGlucose[ci].quantity.doubleValue(for: mgdlUnit)
                     let fTrend = dtMin > 1 ? (fNow - counterGlucose[pi].quantity.doubleValue(for: mgdlUnit)) / dtMin : .nan
                     let isfS = (data.therapyTimeline.sensitivity.first(where: { $0.startDate <= t && $0.endDate > t })?.value
@@ -2064,7 +2177,7 @@ extension EvaluationEngine {
         }
         if let lr = lrState, ProcessInfo.processInfo.environment["LOW_RESPONSE_DUMP"] != nil {
             let f = ISO8601DateFormatter()
-            let rows = lr.started.map { "\(f.string(from: $0.t)),\($0.grams)" }.joined(separator: "\n")
+            let rows = lr.started.map { "\(f.string(from: $0.t)),\($0.mgdl)" }.joined(separator: "\n")
             FileHandle.standardError.write("LOW_RESPONSE_STARTS \(lr.started.count)\n\(rows)\nLOW_RESPONSE_END\n".data(using: .utf8)!)
             let g = lr.gated.map { "\(f.string(from: $0.t)),\($0.w)" }.joined(separator: "\n")
             FileHandle.standardError.write("LOW_RESPONSE_GATED \(lr.gated.count)\n\(g)\nLOW_RESPONSE_GATED_END\n".data(using: .utf8)!)
@@ -2076,7 +2189,9 @@ extension EvaluationEngine {
             intervalStart: evalStart,
             intervalEnd: interval.end,
             counterfactualDoses: counterfactualDoses,
-            bodyISF: counterfactualMode && externalPlant == nil ? bodyISFInfo : nil
+            bodyISF: counterfactualMode && externalPlant == nil ? bodyISFInfo : nil,
+            bodyTreatments: (lrState?.started ?? []).map { .init(t: $0.t, mgdl: $0.mgdl) },
+            bodyTreatmentsRecorded: (lrState?.removed ?? []).map { .init(t: $0.t, mgdl: $0.mgdl) }
         )
     }
 
@@ -2819,6 +2934,55 @@ extension EvaluationEngine {
             effectiveTarget = [AbsoluteScheduleValue(
                 startDate: s, endDate: e,
                 value: LoopQuantity(unit: unit, doubleValue: lo)...LoopQuantity(unit: unit, doubleValue: hi))]
+        } else if let offs = config.targetHourlyOffsets, offs.count == 24 {
+            // Hourly target offsets (candidate): split each target entry at local-hour boundaries and shift each
+            // piece by its own hour's offset, coalescing equal neighbours -- the schedule a person would have entered.
+            let clock = config.localClock
+            let floorV = config.targetHourlyFloor
+            func shifted(_ v: Double, _ o: Double) -> Double { o < 0 ? min(v, max(v + o, floorV)) : v + o }
+            var out: [AbsoluteScheduleValue<ClosedRange<LoopQuantity>>] = []
+            if !config.targetHourlyAsSchedule {
+                // By decision time: one offset, the deciding hour's, for the whole range this dose is computed against.
+                let o = offs[clock.hour(at: t)]
+                out = o == 0 ? input.target : input.target.map { e in
+                    let lo = shifted(e.value.lowerBound.doubleValue(for: unit), o)
+                    let hi = max(shifted(e.value.upperBound.doubleValue(for: unit), o), lo)
+                    return AbsoluteScheduleValue(startDate: e.startDate, endDate: e.endDate,
+                        value: LoopQuantity(unit: unit, doubleValue: lo)...LoopQuantity(unit: unit, doubleValue: hi)) }
+            } else {
+            // An open-ended entry is only split across the stretch a forecast can reach.
+            let splitLo = t.addingTimeInterval(-3600), splitHi = t.addingTimeInterval(13 * 3600)
+            for entry in input.target {
+                let lo0 = entry.value.lowerBound.doubleValue(for: unit), hi0 = entry.value.upperBound.doubleValue(for: unit)
+                func piece(_ a: Date, _ b: Date, _ o: Double) {
+                    let lo = shifted(lo0, o), hi = max(shifted(hi0, o), lo)
+                    if let last = out.last, last.endDate == a,
+                       abs(last.value.lowerBound.doubleValue(for: unit) - lo) < 1e-9,
+                       abs(last.value.upperBound.doubleValue(for: unit) - hi) < 1e-9 {
+                        out[out.count - 1] = AbsoluteScheduleValue(startDate: last.startDate, endDate: b, value: last.value)
+                    } else {
+                        out.append(AbsoluteScheduleValue(startDate: a, endDate: b,
+                            value: LoopQuantity(unit: unit, doubleValue: lo)...LoopQuantity(unit: unit, doubleValue: hi)))
+                    }
+                }
+                var c = entry.startDate
+                if c < splitLo {                                   // far past: one piece at the hour it starts being relevant
+                    let b = min(splitLo, entry.endDate)
+                    piece(c, b, offs[clock.hour(at: b.addingTimeInterval(-1))])
+                    c = b
+                }
+                while c < entry.endDate {
+                    if c >= splitHi {                              // far future: one piece, the last reachable hour's offset
+                        piece(c, entry.endDate, offs[clock.hour(at: c)])
+                        break
+                    }
+                    let b = min(clock.nextHourBoundary(after: c), entry.endDate)
+                    piece(c, b, offs[clock.hour(at: c)])
+                    c = b
+                }
+            }
+            }
+            effectiveTarget = out
         } else {
             effectiveTarget = input.target
         }

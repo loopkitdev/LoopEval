@@ -537,6 +537,26 @@ change. Since 2026-12-11 the counterfactual body makes them follow the counterfa
   person's own, read from `low_response_trigger.json` in the export (written by the ETL, or by
   `python -m loopeval_analysis.low_response_trigger EXPORT_DIR`); without it the population trigger
   (50 mg/dL, 72 mg/dL) runs and `bodyResponse.lowResponse` says `trigger:population`.
+
+  > **Because it is the expected form, no approach ever gets nothing — and the real behavior is
+  > bimodal.** Every approach receives the mean response, so **this body has no rescue-frequency axis
+  > at all**, only mean mass. The field, measured 2026-12-21 across the pilot pool: by day 10.5 % of
+  > approaches get essentially nothing and 47.8 % get a full response; at night **19.9 % get nothing
+  > and 12.4 % a full one**, with the median full response only 12 % smaller. That is a 3.9× drop in
+  > the *frequency* of a full rescue against 12 % off its *magnitude* — night is not a scaled-down day.
+  > Two consequences. **The body under-produces the deep tail**, because the worst real outcome — an
+  > approach nobody answers — never occurs in it, and the shortfall is largest at night where the
+  > field's unanswered share doubles. **And a day/night or per-person parameter cannot repair it:** a
+  > level shift lands as less mass on *every* approach (at levels 103.0/65.4 and σ 38.6, an approach
+  > bottoming at 40/55/70 gets Φ = 0.95/0.89/0.80 by day against 0.74/0.61/0.45 at night), which is
+  > the right mean and the wrong shape. **Rank candidates on mean low-side mass, never on how often a
+  > low gets answered**; arm-vs-arm contrasts matched in depth and hour are unaffected, since the
+  > missing variance is shared.
+  >
+  > **This is also why the trigger body and ice's plant are models of different things, not two
+  > parameterizations of one.** Theirs fires on a crossing and applies a stored kernel by elapsed
+  > index, so uniform defense is expressible and frequency is a real axis; here the probability *is*
+  > the delivery schedule, so neither is. A number carried between them needs that said.
 - **Insulin acts less at lower glucose:** the counterfactual's insulin-difference effect is scaled by
   `min(1, (counter / field mean)²)`. Insulin uptake rises with glucose; a fixed ISF overstates what
   extra insulin does below the person's usual level.

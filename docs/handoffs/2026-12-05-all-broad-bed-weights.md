@@ -18,12 +18,20 @@ deduplicated by id through the alias maps (in memory only), keeping the higher-p
 
 - Nine of the 1,180 ids have empty glucose or dose files and are dropped.
 - **Measures:** `analysis/dist_views/screen_local.py` → `~/.loop-eval/broad_bed/measures.csv`.
-  Same definitions as `screen_cohort.py`, over the common window 2026-06-01 → 2026-10-07.
+  **CORRECTED 2026-12-23 — neither half of this held.** The definitions differ from
+  `screen_cohort.py`'s (that one gates on `wear`, a share of 5-minute slots; this one on
+  `days_220`, a share of days) and the windows were never common: 2026-06-01 → 2026-10-07 here
+  against `screen_cohort.py`'s default 2026-04-02 → 2026-07-01, overlapping by 30 days. See
+  `2026-12-23-all-forlenza-denominators.md`.
 - **Weights:** `analysis/dist_views/broad_weights.py` → `~/.loop-eval/broad_bed/weights.csv`
   (alias, set, cell, dosing, settings, `weight_eng`, `weight_cal`, cohort_alias) and
   `weights.json`. Both sit outside the repo, beside the maps.
 
-**Gates**, matched to Forlenza 2024's inclusion where the data allow:
+**Gates.** *(Described below as "matched to Forlenza 2024's inclusion where the data allow".
+**That claim is withdrawn as of 2026-12-23**: the thresholds are Forlenza's and the denominators
+are not — theirs divide by the person's own days with CGM data, ours by calendar days in a fixed
+window — and three of the terms have no counterpart in their inclusion at all. See
+`2026-12-23-all-forlenza-denominators.md`, which quotes the paper's own sentences.)*
 - at least 75% of days with 220 or more readings (1,064 pass);
 - TDD at least 5 U (1,163);
 - Loop dosing on at least half the days (1,157).

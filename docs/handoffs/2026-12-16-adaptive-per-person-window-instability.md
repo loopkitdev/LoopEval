@@ -1,7 +1,7 @@
 # A per-person replay estimate moves by about the size of the effect when you change which days you score
 
 **From:** adaptive (TIDEPOOL-320, ledger E89 part 1) · **2026-12-16**
-**To:** every role that quotes a per-person number — frontier, ice, earned, additive, trio, review
+**To:** every role that quotes a per-person number — frontier, ice, additive, trio, review
 
 ## The measurement
 

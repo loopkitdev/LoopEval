@@ -160,6 +160,76 @@ def clean_mask(st, cut):
     return keep
 
 
+#: Bodies with a MEASURED, documented bias in what they produce, keyed by the part of
+#: `bodyResponse.lowResponse` before the colon. The value rides along in `score_counterfactual`'s
+#: output as `low_response_caveat` so it reaches a reader of the table.
+#:
+#: **Delete an entry when its defect is fixed** -- the key then simply stops appearing, which is why
+#: this is a registry and not a flag: a stale caveat is worse than none, and a missing key is
+#: invisible rather than falsely reassuring.
+#: Keys `score_counterfactual` returns as TEXT. Everything else it returns is a number, and a
+#: consumer transposing a dict of these rows into a frame has to restore the numeric dtypes --
+#: see `frontier.score_traces`, where not doing so made `numeric_only=True` return nothing at all.
+STRING_KEYS = ("low_response", "low_response_caveat")
+
+KNOWN_BODY_CAVEATS = {
+    "trigger": ("its response to an approaching low is too STEEP in depth in both blocks (fitted sigma "
+                "16.33 against the field's 40.8 by day and 35.7 at night) and carries no clock where "
+                "the field's night-minus-day defense rate differs by 0.20-0.41. Measured 2026-12-20. "
+                "WHICH NUMBERS TO DOUBT: the defect acts on time below 70; time below 54 is "
+                "comparatively protected by day, since severe lows come disproportionately from DEEP "
+                "approaches. Absolute low-side numbers from this body are NOT the field's. A contrast "
+                "between arms is less affected ONLY where the arms put their lows in the same depth "
+                "bands and hours -- which a lows-prevention candidate changes by construction, and "
+                "which is MEASURED TO FAIL on at least one real bed. It is checkable per comparison "
+                "from one table of each arm's lows by depth band and hour block; treat it as reasoning "
+                "with a checkable condition, never as a measurement. See "
+                "docs/handoffs/2026-12-20-simulator-trigger-body-depth-and-clock.md and "
+                "docs/simulator/LESSONS.md 39. Fix: TIDEPOOL-364."),
+}
+
+
+def inputs_fingerprint(trace: dict) -> dict:
+    """Three columns naming what produced a trace: `inputs_sha` (12 hex chars over every input file's
+    content hash, by file name), `binary_sha` (12 chars) and `host`. Empty strings when the trace has
+    no `inputs` field (builds before 205bd32a), so a frame mixing old and new traces shows it.
+
+    Two arms of one comparison should share all three unless the comparison is about an input file;
+    `inputs_diff` then says which files differ."""
+    import hashlib
+    i = trace.get("inputs") or {}
+    if not i:
+        return {"inputs_sha": "", "binary_sha": "", "host": ""}
+    files = {**{f"dir:{k}": v for k, v in (i.get("dataDirFiles") or {}).items()},
+             **{f"arg:{k.rsplit('/', 1)[-1]}": v for k, v in (i.get("argFiles") or {}).items()}}
+    blob = "\n".join(f"{k} {v}" for k, v in sorted(files.items()))
+    return {"inputs_sha": hashlib.sha256(blob.encode()).hexdigest()[:12],
+            "binary_sha": (i.get("binarySha256") or "")[:12], "host": i.get("host") or ""}
+
+
+def inputs_diff(a: dict, b: dict) -> "list[str]":
+    """What differs between the `inputs` of two traces (pass the trace dicts): one line per input
+    file whose content differs or that only one run read, plus `binary` and `host` when they differ.
+    Empty list = same inputs, binary and machine. Raises if either trace has no `inputs` field: "no
+    difference found" must not be what an unstamped trace returns.
+
+    Files are matched by NAME (data-dir files by file name, command-line files by base name), so
+    two arms reading same-named files from different directories are compared by content, which is
+    the case that matters: a pool re-exported in place, or a per-arm shadow directory."""
+    ia, ib = a.get("inputs"), b.get("inputs")
+    if not ia or not ib:
+        raise ValueError("trace has no `inputs` field (built before 205bd32a): cannot compare inputs")
+    def flat(i):
+        return {**{f"dir:{k}": v for k, v in (i.get("dataDirFiles") or {}).items()},
+                **{f"arg:{k.rsplit('/', 1)[-1]}": v for k, v in (i.get("argFiles") or {}).items()}}
+    fa, fb = flat(ia), flat(ib)
+    out = [f"{k}: {'differs' if k in fa and k in fb else ('only in first' if k in fa else 'only in second')}"
+           for k in sorted(set(fa) | set(fb)) if fa.get(k) != fb.get(k)]
+    if ia.get("binarySha256") != ib.get("binarySha256"): out.append("binary: differs")
+    if ia.get("host") != ib.get("host"): out.append(f"host: {ia.get('host')} vs {ib.get('host')}")
+    return out
+
+
 def score_counterfactual(trace_path: str,
                          outages_csv: Optional[str] = None,
                          cgm_gaps_csv: Optional[str] = None,
@@ -189,8 +259,12 @@ def score_counterfactual(trace_path: str,
     localized -- metric values are tz-invariant -- but pass the donor's own
     timezone for anything that groups by local day.
 
-    Returns `outcome_stats` plus `kept_frac`, and -- when the trace carries
-    per-step `candidateIOB` -- the `crossing_iob_stats` keys at threshold 54.
+    Returns `outcome_stats` plus `kept_frac`, `low_response` (WHICH simulated body produced these
+    numbers; `none` when no ICE-replay body ran) and, for a body with a measured documented bias,
+    `low_response_caveat`. `low_response` is a STRING column: a caller doing arithmetic over the
+    whole frame wants `.mean(numeric_only=True)` or an explicit column list.
+
+    Plus -- when the trace carries per-step `candidateIOB` -- the `crossing_iob_stats` keys at threshold 54.
     NOTE those keys are conditional: a trace with no 54-crossing returns
     `n_cross54: 0` and NOTHING ELSE, so read the summaries with `.get()` rather
     than indexing (`iob_cross54_med/mean/p90/possum` appear only when
@@ -202,12 +276,19 @@ def score_counterfactual(trace_path: str,
     t = json.loads(Path(trace_path).read_text())
     # Provenance: simulate records a stale --data-dir export or missing donor flags
     # (replay_config.json) in the trace. Surface it here so it can't be scored silently.
+    #
+    # NOTE a warning is the WEAK half of this. Adaptive's tester bed printed PROVENANCE WARNING on
+    # 105 of 105 arms and in no summary, so it warned nobody (2026-12-20). The strong half is
+    # `low_response` below: a column lands in whatever table the caller builds, a warning does not.
     for w in t.get("provenanceWarnings") or []:
         import warnings
         warnings.warn(f"{Path(trace_path).name}: {w}", stacklevel=2)
     c = pd.DataFrame(t["counter"])
     c["t"] = pd.to_datetime(c["t"]).dt.tz_convert(tz)
     bg = c.set_index("t")["bg"].dropna()
+    # A decision time recorded twice gives two steps with one timestamp (1 of 7,892 on one person's
+    # month, 2026-12-25). Scored once; before this the 54-crossing reindex below raised on it.
+    bg = bg[~bg.index.duplicated()]
     cf = pd.to_datetime(t["intervalStart"]).tz_convert(tz) + pd.Timedelta(hours=burnin_hours)
     bg = bg.loc[bg.index >= cf]
 
@@ -222,6 +303,21 @@ def score_counterfactual(trace_path: str,
     st = outcome_stats(bg, exclude=excl)
     st["kept_frac"] = st["n"] / len(bg) if len(bg) else float("nan")
 
+    # WHICH BODY PRODUCED THESE NUMBERS, carried in the row rather than in a doc (project, 2026-12-20).
+    # Absolute low-side outcomes depend on the simulated person's response to an approaching low, and
+    # a caveat that lives only in a scoring doc reaches whoever reads the doc, not whoever reads the
+    # table. `bodyResponse` is absent when no ICE-replay body ran -- an external plant or a
+    # decision-time replay -- where the honest answer is that no body acted, not that it defaulted.
+    body = t.get("bodyResponse") or {}
+    st["low_response"] = body.get("lowResponse") or "none"
+    caveat = KNOWN_BODY_CAVEATS.get(st["low_response"].split(":")[0])
+    if caveat:
+        st["low_response_caveat"] = caveat
+
+    # WHAT WENT IN, as columns for the same reason `low_response` is one: two arms that differ in an
+    # input nobody meant to change score as a result. Absent on traces from builds before 205bd32a.
+    st.update(inputs_fingerprint(t))
+
     # IOB-at-crossing-54 danger metric (reads the sim's per-step candidateIOB).
     preds = t.get("predictions")
     if preds:
@@ -229,6 +325,7 @@ def score_counterfactual(trace_path: str,
         if "candidateIOB" in p.columns and "t" in p.columns:
             p["t"] = pd.to_datetime(p["t"]).dt.tz_convert(tz)
             iob = p.dropna(subset=["t"]).set_index("t")["candidateIOB"]
+            iob = iob[~iob.index.duplicated()]
             st.update(crossing_iob_stats(bg, iob, threshold=54.0, exclude=excl))
     return st
 

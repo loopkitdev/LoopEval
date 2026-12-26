@@ -138,3 +138,18 @@ def person_stats(df: pd.DataFrame, tdd: float, isf: float) -> dict:
         vs_bg=next_hour_by(g, "bg", BG_BANDS),
         vs_iob=next_hour_by(g, "iob", IOB_BANDS),
     )
+
+
+def predictive_band(runs, lo: float = 10.0, hi: float = 90.0) -> tuple[float, float]:
+    """The lo-hi band of a set of generated runs, for asking whether a field value falls inside it.
+
+    Uses plotting positions p*(n+1) (numpy's "weibull"), under which a new draw from the same distribution lands
+    inside the 10-90 band about 80% of the time (81.5% for a normal at 15 runs). numpy's default interpolation puts the same band at positions
+    1+p*(n-1), which a new draw hits only 0.8*(n-1)/(n+1) of the time: 70% at 15 runs, so a perfect generator fails
+    an 80% bar (ice LESSONS 364). Known answers: runs = 1..15 gives (1.6, 14.4); 16 standard normals, band from the
+    first 15, the 16th inside 81-82% of the time (71% with the default).
+    """
+    v = np.asarray(runs, float)
+    v = v[np.isfinite(v)]
+    a, b = np.percentile(v, [lo, hi], method="weibull")
+    return float(a), float(b)

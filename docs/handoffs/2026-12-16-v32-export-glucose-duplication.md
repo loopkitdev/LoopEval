@@ -1,7 +1,7 @@
 # v32 exports carry ~4× the glucose duplication of v35 — don't quote a v32 per-reading number
 
 **Date:** 2026-12-16 · **From:** project, from measurements by replay and ice · **To:** every role holding
-v32-era exports or runs scored on them (ice, frontier/algo, eda, earned, additive)
+v32-era exports or runs scored on them (ice, frontier/algo, eda, additive)
 
 ## The fact
 

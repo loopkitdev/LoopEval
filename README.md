@@ -8,11 +8,13 @@ A Swift CLI that **evaluates and simulates insulin-dosing algorithms against rea
 
 - **Loop** — `LoopAlgorithm` (the [loopkitdev fork](https://github.com/loopkitdev/LoopAlgorithm))
 - **oref / OpenAPS** — via the [OpenAPSSwift](https://github.com/loopkitdev/OpenAPSSwift) port of oref0 (the algorithm Trio runs)
+- **Loop Adaptive** — the settings-free adaptive algorithm, in process (`--candidate-loop-adaptive`)
+- **Any external dosing function** — a shell command that answers one decision at a time (`--candidate-external-controller`)
 
 **Data sources.** Input is read through a pluggable `EvalDataSource`:
 
 - **Nightscout** (`NightscoutEvalDataSource`) — live fetch, regardless of the uploading app: instances populated by **Loop**, **Trio**, and other DIY closed-loop systems, with per-system quirks (carb-entry timestamps, dose/temp-basal conventions, glucose smoothing) handled in the loaders.
-- **Tidepool** — the Python ETL (`loopeval_analysis.tidepool.export_donor`) extracts a donor's Tidepool `device_data` (Databricks) into the four EvalCore JSON files; `simulate --data-dir <dir>` then runs on them via `JSONFileDataSource`. Tidepool quirks (Mongo-wrapped numbers, mmol/L → mg/dL, bolus subType, basal deliveryType, food records) are handled in the ETL.
+- **Tidepool** — the Python ETL (`loopeval_analysis.tidepool.etl.export_donor`, or `tidepool.batch.export_block` for several donors in one set of warehouse scans) extracts a donor's Tidepool `device_data` (Databricks) into the four EvalCore JSON files; `simulate --data-dir <dir>` then runs on them via `JSONFileDataSource`. Tidepool quirks (Mongo-wrapped numbers, mmol/L → mg/dL, bolus subType, basal deliveryType, food records) are handled in the ETL.
 - **JSON files** (`JSONFileDataSource`) — any pre-exported `glucose/doses/carbs/therapy.json` directory, for offline replay.
 
 ## What it does
@@ -25,9 +27,9 @@ A Swift CLI that **evaluates and simulates insulin-dosing algorithms against rea
 
 ## Requirements
 
-- macOS 13+
-- Swift 5.9+
-- Xcode 15+ (or Swift toolchain)
+- macOS 14+
+- Swift 6.0+ (the package declares `swift-tools-version: 6.0`)
+- Xcode 16+ (or a Swift toolchain)
 
 ## Build
 
@@ -139,7 +141,7 @@ Sample output:
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  loop-eval  2026-02-10 → 2026-02-17  (7 days)
- Insulin: rapidActingAdult  |  RC: Standard  |  Future insulin: on  |  Kalman: on
+ Insulin: rapidActingAdult  |  RC: Standard  |  Future insulin: off  |  Kalman: on
  Predictions: 1962  |  Skipped: 55  |  Eval time: 10.3s
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  Horizon │    N    │ RMSE  │  MAE  │  Bias  │  P10   │  P90   │ LBGI │ HBGI │ BGRI
@@ -179,7 +181,7 @@ loop-eval cache clear
 | `--start` | required | Evaluation start date (YYYY-MM-DD, local time) |
 | `--end` | required | Evaluation end date (YYYY-MM-DD, exclusive) |
 | `--insulin-type` | `rapidActingAdult` | Insulin model: `rapidActingAdult`, `rapidActingChild`, `fiasp`, `lyumjev`, `afrezza` |
-| `--no-future-insulin` | — | Exclude insulin delivered after evaluation time `t` |
+| `--oracle-future-inputs` | off since 2026-05-17 | Oracle mode: include doses delivered after time `t` in the prediction window (an upper bound, never therapy evidence) |
 | `--no-kalman` | — | Disable Kalman smoothing on actual CGM |
 | `--integral-rc` | — | Use integral retrospective correction |
 | `--output` | `table` | Output format: `table`, `json`, `csv` |
@@ -192,16 +194,20 @@ Sources/
     Types/                # EvalGlucoseSample, EvalInsulinDose, TherapySettings, EvalConfig
     DataSource/           # EvalDataSource protocol (pluggable): NightscoutEvalDataSource,
                           #   JSONFileDataSource (Tidepool ETL / offline), DataCache
-    Engine/               # DosingEngine protocol + LoopAdapter / OpenAPSAdapter,
-                          #   EvaluationEngine, ClosedLoopSimulator, InputWindowBuilder
-    Analysis/             # GlucoseInterpolator, BloodGlucoseRisk, KalmanSmoother, EvaluationAnalyzer
+    Engine/               # DosingEngine protocol + LoopAdapter / OpenAPSAdapter /
+                          #   LoopAdaptiveController / ExternalControllerAdapter,
+                          #   EvaluationEngine, ClosedLoopSimulator, InputWindowBuilder,
+                          #   ExternalPlant, LowResponse, BodyISF, CandidateBody
+    Comparison/           # GlucoseInterpolator, PredictionComparator
+    Metrics/              # BloodGlucoseRisk, KalmanSmoother, EvaluationAnalyzer, scores
+    Inspection/           # DoseSetInspector (rig captures)
   LoopEvalCLI/            # CLI executable (ArgumentParser commands)
 
 # Algorithm packages are git submodules (checked out by --recursive):
 #   LoopAlgorithm/   (Loop)            OpenAPSSwift/   (oref/OpenAPS)
 
 Tests/
-  EvalCoreTests/          # 47 unit tests + fixture data
+  EvalCoreTests/          # 54 tests (Swift Testing) + fixture data
 ```
 
 **Key design decisions:**

@@ -41,7 +41,10 @@ from loopeval_analysis.tidepool.conn import query            # noqa: E402
 CACHE = Path(os.path.expanduser("~/.loop-eval/trait-cohort"))
 OUT_MAP = CACHE / "tir_alias_map.json"
 TBL = os.environ.get("TIDEPOOL_TABLE") or "prod.default.device_data"
-T = "CAST(get_json_object(time,'$.$date.$numberLong') AS BIGINT)"
+# Tidepool stores `time` two ways and reading only the $numberLong form gives the
+# other a NULL time, which then fails every window filter silently. Use the ETL's
+# one definition rather than a local copy (eda lesson 78).
+from loopeval_analysis.tidepool.etl import T_MS as T  # noqa: E402
 V = ("COALESCE(CAST(get_json_object(value,'$.$numberDouble') AS DOUBLE),"
      "CAST(get_json_object(value,'$.$numberInt') AS DOUBLE)) * 18.0182")
 START, END = 1775088000000, 1782864000000

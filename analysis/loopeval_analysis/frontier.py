@@ -81,7 +81,15 @@ def score_traces(traces: Mapping[str, str | Path],
                                                post_hours=post_hours)
         except Exception as exc:  # noqa: BLE001
             print(f"[frontier] skipping {label} ({path}): {exc}", file=sys.stderr)
-    return pd.DataFrame(rows).T
+    df = pd.DataFrame(rows).T
+    # `.T` on a dict of dicts that carries a TEXT value (`low_response`, since 2026-12-20) makes
+    # EVERY column object dtype, not just that one -- so `df.mean(numeric_only=True)` silently
+    # returns nothing rather than raising. Restore the numeric dtypes per column.
+    from loopeval_analysis.scoring import STRING_KEYS
+    for c in df.columns:
+        if c not in STRING_KEYS:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+    return df
 
 
 def field_point(trace_path: str | Path,

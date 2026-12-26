@@ -25,7 +25,7 @@ from loopeval_analysis import dists as D            # noqa: E402
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 
-BDDP_ROOT = os.path.expanduser("~/dev/LoopEval/runs/2026-08-13-cohort-2mo")
+BDDP_ROOT = os.environ.get("BDDP_ROOT", os.path.expanduser("~/.loop-eval/runs/2026-08-13-cohort-2mo"))
 # The wide cohort's own four-stream exports (alias-named; ids never on disk here).
 WIDE_ROOT = os.path.expanduser("~/.loop-eval/trait-cohort/full")
 # Deliberately over-sampled, NOT hash-ordered: people who announce few carbs,
@@ -260,18 +260,28 @@ def main() -> int:
     screen = OUT / "screen.csv"
     if screen.exists():
         sc = pd.read_csv(screen)
-        keep = ["alias", "eligible", "wear", "loop_frac", "user_boluses_per_day",
-                "auto_boluses_per_day", "carb_entries_per_day",
-                "settings_sessions_per_30d", "pump", "sensor"]
+        keep = ["alias", "eligible", "missing", "wear", "loop_frac",
+                "user_boluses_per_day", "auto_boluses_per_day",
+                "carb_entries_per_day", "settings_sessions_per_30d",
+                "pump", "sensor"]
         cohort = cohort.merge(sc[[c for c in keep if c in sc.columns]],
                               on="alias", how="left")
-        cohort["eligible"] = cohort["eligible"].fillna(False)
+        # `screened` is "the screen returned a row for this donor"; `eligible` is
+        # "it returned a row AND the row passed the gates". Filling the absent
+        # ones with False collapsed those into one state, so an unscreened donor
+        # was indistinguishable from one that failed -- and a consumer counting
+        # eligible==False got both (eda L80).
+        cohort["screened"] = cohort["eligible"].notna()
+        cohort["eligible"] = cohort["eligible"].fillna(False).astype(bool)
         cohort["dosing"] = pd.cut(cohort["user_boluses_per_day"], [-.01, 3, 4, 6, 999],
                                   labels=["<3", "3-4", "4-6", ">6"])
         cohort["settings"] = pd.cut(cohort["settings_sessions_per_30d"],
                                     [-.01, .001, 3, 1e9], labels=["none", "1-3", ">3"])
         n = int(cohort["eligible"].sum())
-        print(f"  screen joined: {n} of {len(cohort)} pass the eligibility gates")
+        uns = int((~cohort["screened"]).sum())
+        miss = int(cohort.get("missing", pd.Series(dtype=object)).fillna("").ne("").sum())
+        print(f"  screen joined: {n} of {len(cohort)} pass the eligibility gates "
+              f"({uns} never screened, {miss} with a missing dose stream)")
     else:
         print("  screen.csv absent — run screen_cohort.py for eligibility and cells")
 

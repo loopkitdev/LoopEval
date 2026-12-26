@@ -34,7 +34,10 @@ OUT = S.OUT / "announce_drift"
 MAPS = ["ice/alias_map_x.json", "ice/alias_map_e.json", "ice/alias_map_e_new.json",
         "cycle_v32/alias_map.json", "rep_v33/alias_map.json"]
 TBL = os.environ.get("TIDEPOOL_TABLE") or "prod.default.device_data"
-T = "CAST(get_json_object(time,'$.$date.$numberLong') AS BIGINT)"
+# Tidepool stores `time` two ways and reading only the $numberLong form gives the
+# other a NULL time, which then fails every window filter silently. Use the ETL's
+# one definition rather than a local copy (eda lesson 78).
+from loopeval_analysis.tidepool.etl import T_MS as T  # noqa: E402
 ORIGIN = ("CASE WHEN o IS NULL THEN 'none' "
           "WHEN o RLIKE '(?i)healthkit' THEN 'healthkit' "
           "WHEN o RLIKE '(?i)twiist|dekaresearch' THEN 'twiist' "

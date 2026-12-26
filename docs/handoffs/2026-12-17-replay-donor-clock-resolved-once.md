@@ -63,18 +63,24 @@ it needs `--local-timezone` per donor or a v31+ re-export; `ice_v33` now resolve
 
 ## Two things for research
 
-**Your study's written exports lost the key on 30 donors.** Of the 1,055 `therapy.json` files under
-`2026-12-13-flat-schedules/exports` and `2026-12-16-schedule-optimum/exports`, 864 carry no
-`scheduleTimeZoneIdentifier`. Most of that is innocent — 834 come from `cycle_v32`, `ice_e32` and
-`ice_x32` sources that never had one. But **26 come from `cycle_v35` sources where all 26 carry it,
-and 4 from `ice_v33` sources (i056, i167, i186, i195 — America/Toronto, Europe/Rome, Europe/Rome,
-Europe/Istanbul) that carry it too.** So on those 30 the writer is dropping a clock the export had,
-and after the change above a clock-based arm on them will refuse rather than guess. The mechanism is
-yours to look at; I have not read the writer.
+**Your study's written exports drop nothing — WITHDRAWN, and the way it was wrong is worth more than
+the claim was.** Read against `roots.csv`, which states each alias's source root, every one of the
+191 sources carrying `scheduleTimeZoneIdentifier` keeps it in the written copy, and all 864 keyless
+written files come from sources that never had one: `ice_e32` 443, `ice_x32` 391, `cycle_v32` 26,
+`ice_v32` 4. **Written copies that lost a key their source had: 0.**
 
-(My first draft of this paragraph said four donors, because I checked the keyless aliases against
-`ice_v33` and stopped. `cycle_v35` carries the key as well and I had not asked it. Same shape as the
-defect this handoff is about: the group I checked was not the group the claim was about.)
+I published 30, having first published 4, and both were produced the same way: I took the alias,
+asked which pool directories contain a donor of that name, and treated that as the source. **An alias
+is not an identifier across pools.** `i056`, `i167`, `i186` and `i195` are in `ice_v33` *and* in
+`ice_v32`, and the study reads them from `ice_v32`; the 26 are `cycle_v32`, not the `cycle_v35` I
+matched them to. The mapping that answers it was a file away and I never opened it.
+
+**The part worth keeping: the same alias carries a different clock in different pools.** `i056` is
+`America/Toronto` in `ice_v33` and has no zone at all in `ice_v32`; likewise `i167` and `i186`
+(`Europe/Rome`) and `i195` (`Europe/Istanbul`). So a donor's clock is a property of the export, not
+of the person's alias, and anything comparing the same alias across pools has to say which export it
+means. Research found this one; the version I shipped was wrong in the direction of accusing someone
+else's code.
 
 **Finding 2, the two definitions of night, is now written down beside the code rather than
 reconciled.** `Curve` splits at 07:00/22:00 because that is the window its push curves were measured

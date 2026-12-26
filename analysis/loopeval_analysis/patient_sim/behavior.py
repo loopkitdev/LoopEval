@@ -83,6 +83,7 @@ class BehaviorTraits:
                                          # snack 25 g). Entered grams per entry then match donors (32.3 vs 32.6; LESSONS 47);
                                          # lesson 16's 1.0 compensated for fixed-rate emptying with three meals carrying all carbs
     gi_cv: float = 0.4                   # per-meal absorption-speed CV (01 §6.2)
+    macro_cv: float = 0.5                # per-meal fat and protein spread, in log units (0 = exactly proportional)
     # announcement and bolusing
     p_entry_meal: float = 0.7
     slot_shares: tuple = (0.22, 0.30, 0.34)   # breakfast / lunch / dinner share of a main-meal day (Camerlingo 2021)
@@ -653,6 +654,7 @@ class Behavior:
             self.pump_off_plan.sort()
         self.pump_off_i = 0
         self.log = []                           # ground truth of every behavior event
+        self._meal_seq = 0                      # per-meal parcel group id (see 'gid' in the eat_meal branch)
 
     # ------------------------------------------------------------------ helpers
     def _bolus_off(self, r: np.random.Generator) -> float:
@@ -837,8 +839,14 @@ class Behavior:
                 # relative to the day's 0.29 / 0.37: fat 0.72 / 0.97 / 1.14, protein 0.86 / 0.86 / 1.24 (the earlier [J] 0.6 / 1.0 /
                 # 1.35 on both; LESSONS 170, 338)
                 fat_r *= (0.72, 0.97, 1.14)[k]; pro_r *= (0.86, 0.86, 1.24)[k]
-            fat = grams * fat_r * float(np.exp(r.normal(0, 0.5) - 0.125))
-            protein = grams * pro_r * float(np.exp(r.normal(0, 0.5) - 0.125))
+            # macro_cv (tool, default 0.5): the per-meal spread of fat and protein around the person's own ratios.
+            # 0 holds both exactly proportional to the meal's carbohydrate, which is what isolates absorption from
+            # composition -- fat slows this parcel's emptying (phi_fat) and protein appears as its own parcel, so with
+            # the spread left on, part of any per-meal error is composition rather than method (ice, TIDEPOOL-346).
+            # The draw is taken either way, so the RNG stream is unchanged at macro_cv 0.
+            _mc = t.macro_cv ** 2 / 2.0          # the lognormal mean correction, 0.125 at the default 0.5
+            fat = grams * fat_r * float(np.exp(r.normal(0, t.macro_cv) - _mc))
+            protein = grams * pro_r * float(np.exp(r.normal(0, t.macro_cv) - _mc))
             second = None
             if t.split_full and kind == "meal" and entered is not None and bolus is not None and grams >= 25 \
                     and self.r_split2.random() < t.p_helping:
@@ -998,6 +1006,10 @@ class Behavior:
             if kind == "eat_meal":
                 meal = rest[0]
                 bp = self.p.body
+                # gid: every parcel this one eaten meal produces (tail, liquid, main, protein) carries the same id, so a
+                # per-MEAL measurement can group them without inferring the grouping from a shared timestamp -- a snack
+                # placed on the same minute as a meal would make that inference wrong. A counter, not a draw.
+                _gid = self._meal_seq; self._meal_seq += 1
                 # fat slows gastric emptying (Bell 2020, Paterson 2017): kempt × 1/(1 + fat/60)
                 phi_fat = 1.0 / (1.0 + meal.fat / 60.0)
                 kcal_g = 4.0 + (9.0 * meal.fat + 4.0 * meal.protein) / max(meal.grams, 1.0)
@@ -1008,7 +1020,7 @@ class Behavior:
                 sf = t.meal_slow_frac
                 if sf > 0:
                     acts.append(("eat", Parcel(m, meal.grams * sf, kempt=t.meal_slow_k * meal.speed, kabs=bp.kabs, delay=0.0,
-                                               f=bp.f, label=meal.kind + "_tail")))
+                                               f=bp.f, label=meal.kind + "_tail", gid=_gid)))
                 # the liquid part of a mixed meal empties first and fast (nutrient liquids: early delivery 3–8 kcal/min,
                 # glucose t½ ~9 min; Calbet 1997, Hunt 1985): a share of the carbohydrate bypasses the energy-limited
                 # solid phase [J share] (LESSONS 44)
@@ -1020,7 +1032,7 @@ class Behavior:
                     ff = t.meal_drink_share + (1 - t.meal_drink_share) * ff     # a sugary drink with the food (LESSONS 119)
                 if ff > 0:
                     acts.append(("eat", Parcel(m, meal.grams * (1 - sf) * ff, kempt=0.08 * meal.speed, kabs=0.08 * meal.speed, delay=0.0,
-                                               f=bp.f, label=meal.kind + "_liquid", kcal_per_g=0.0)))
+                                               f=bp.f, label=meal.kind + "_liquid", kcal_per_g=0.0, gid=_gid)))
                 g_main = meal.grams * (1 - sf) * (1 - ff)
                 if t.ge_full_kcal and g_main > 0:
                     # all of the meal's fat and protein energy sits in the stomach with its solid part: kcal_g above spreads
@@ -1029,12 +1041,12 @@ class Behavior:
                     kcal_g = 4.0 + (9.0 * meal.fat + 4.0 * meal.protein) / g_main
                 ms_ = t.main_speed                       # experiment (LESSONS 319): the solid main parcel only; liquid share unchanged
                 acts.append(("eat", Parcel(m, g_main, kempt=bp.kempt * meal.speed * phi_fat * ms_, kabs=bp.kabs * meal.speed * ms_, delay=0.0,
-                                           f=bp.f, label=meal.kind, kcal_per_g=kcal_g, speed=meal.speed)))
+                                           f=bp.f, label=meal.kind, kcal_per_g=kcal_g, speed=meal.speed, gid=_gid)))
                 # protein → late glucose appearance: 0.1 g glucose per g protein, delayed ~90 min, peak 3–5 h
                 # (Smart 2013; Paterson 2017; evidence/01 §6.3); it is glucose, so fast-glucose bioavailability
                 if meal.protein > 0:
                     acts.append(("eat", Parcel(m, t.pro_glc * meal.protein, kempt=1 / 60.0, kabs=1 / 60.0, delay=90.0,
-                                               f=self._f_glucose(), hypo_sensitive=False, label="protein", kcal_per_g=0.0)))
+                                               f=self._f_glucose(), hypo_sensitive=False, label="protein", kcal_per_g=0.0, gid=_gid)))
                 if meal.kind == "meal":
                     acts.append(("ppr", m))          # post-meal insulin-action window (LESSONS 321)
                 if meal.fat > 0:

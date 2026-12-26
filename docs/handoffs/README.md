@@ -15,3 +15,9 @@ of the project already uses — the next merge.
 - **A reply is a new file**, not an edit of the original. Roles never rewrite each other's files.
 - When the peer's session is live, send a one-line `SendMessage` pointing here; the file is the
   durable copy, the message is the notification.
+
+**Before exporting a cohort or writing a warehouse screen, read [`COHORTS.md`](COHORTS.md).** It
+lists the donor cohorts already exported on the shared disk, with alias prefix, donor count,
+window and the question each was built for. A cohort built for one question is invisible to the
+next one unless something says it exists, and checking costs one file against a ~104 GB scan and
+a day of ETL. Adding a row is part of exporting a cohort.

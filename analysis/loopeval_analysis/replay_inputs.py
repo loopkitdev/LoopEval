@@ -13,7 +13,9 @@ Every function takes the export root (a directory of per-donor exports, e.g. ``~
   ``min(1, 6.7 / sigma5)`` clamp by hand, which returns the loosest band from a NaN.
 - ``tdd``: mean daily insulin over complete UTC days in the 14 before a time, the scheduled basal filling basal-record gaps.
   Body ISF = 1266.76 / TDD^0.902.
-- ``rc_mode``: RC mode by era (``rc_mode.csv``), the majority over the window, else the screen's ``config.csv`` ``rc``.
+- ``rc_mode``: the ``config.csv`` ``rc_confirmed`` column where it is set (a deployed RC mode confirmed closed-loop
+  for that person's own window, which outranks any inference); else RC mode by era (``rc_mode.csv``), the majority
+  over the window; else the screen's ``config.csv`` ``rc``.
 - ``loop_adaptive_inputs``: Loop Adaptive's background rate (median hourly automatic delivery) and set point (mean CGM)
   over the 14 days before a time.
 """
@@ -173,8 +175,17 @@ def body_isf(t) -> float:
 
 
 def rc_mode(rcm: pd.DataFrame, cfg: pd.DataFrame, a, w0, w1) -> str:
-    """RC mode by era (rc_mode.csv indexed by alias, column eras 'mode MM-DD..MM-DD; ...'): the std / ircc era covering most
-    of [w0, w1); else cfg's rc column; else std"""
+    """cfg's rc_confirmed column where set; else RC mode by era (rc_mode.csv indexed by alias, column eras
+    'mode MM-DD..MM-DD; ...'): the std / ircc era covering most of [w0, w1); else cfg's rc column; else std
+
+    rc_confirmed first because an era is an inference and a confirmation is not: the era vote counts only days the screen
+    could call, so on g04 two called days out of a 28-day window (62 % of its days uncallable) returned integral RC for a
+    person replay then confirmed closed-loop on standard RC. Set it only from a closed-loop confirmation on that person's
+    own window; leave it blank to infer as before."""
+    if a in cfg.index and "rc_confirmed" in cfg.columns:
+        v = cfg.rc_confirmed[a]
+        if isinstance(v, str) and v.strip():
+            return v.strip()
     cover = {}
     if a in rcm.index and isinstance(rcm.eras[a], str):
         for era in rcm.eras[a].split(";"):

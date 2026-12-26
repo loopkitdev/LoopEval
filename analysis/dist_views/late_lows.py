@@ -18,7 +18,10 @@ H = pd.Timedelta
 
 
 W0_MS, W1_MS = 1780272000000, 1791331200000   # 2026-06-01, 2026-10-07 UTC
-TS = "CAST(get_json_object(time,'$.$date.$numberLong') AS BIGINT)"
+# Tidepool stores `time` two ways and reading only the $numberLong form gives the
+# other a NULL time, which then fails every window filter silently. Use the ETL's
+# one definition rather than a local copy (eda lesson 78).
+from loopeval_analysis.tidepool.etl import T_MS as TS  # noqa: E402
 MAPS = {"e32": HOME / "ice/alias_map_e.json", "pilot": HOME / "ice/alias_map.json"}
 
 

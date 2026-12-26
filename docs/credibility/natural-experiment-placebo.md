@@ -12,7 +12,17 @@ It covers the edits on two lists:
 
 Where the two lists date the same edit a day apart, it is one row on the scoreboard's day. The other list's event id is
 kept locally as `other_eid`. 16 events are left out because a window has less than 5 days of CGM; they are listed, with
-that reason, in the run's `skipped.csv`.
+that reason, in the run's `skipped.csv`. `placebo_ref.py` can skip an event for three reasons — no export for the
+alias, under 5 days of CGM in a window, no placebo candidate within ±28 days — and all 16 fall under the second,
+none under the other two. **Those two zeros are structural, not screens that passed:** every asked alias has an
+export, and candidates are drawn from 25,826 and 14,820 settings-free person-days.
+
+**These are isolated edits, not edits.** The window pair spans [day−13, day+14), so an edit made less than 14 days
+after the person's previous one would sit inside its own window and cannot be an event here. Over the 197
+consecutive intervals in this file the minimum is **exactly 14.0 days, with none below it** (median 32, 8 at the
+floor), and **349 of 517 donors contribute exactly one event**. This follows from the window pair rather than from
+any screen, and it is the population every statistic built on this file describes — state it wherever those
+statistics are read as being about settings changes in general.
 
 Built by `analysis/dist_views/placebo_ref.py`, with `EXTRA_EVENTS="e32:ice:<path to ice's edits_e.csv>"`. The run is in
 `runs/2026-12-14-placebo-ref/`, where `placebo_events.csv` keys the same rows by event id.
@@ -21,8 +31,9 @@ Built by `analysis/dist_views/placebo_ref.py`, with `EXTRA_EVENTS="e32:ice:<path
 
 | Column | Meaning |
 |---|---|
+| `eid`, `day` | **The join key.** The event id and its date. Added 2026-12-17; join on `eid` |
 | `pool`, `alias`, `held_out` | As in `natural-experiment-holdout.csv` |
-| `event` | The person's edits in date order, 1 = first |
+| `event` | The person's **scored** edits in date order, 1 = first. **Not a join key** — see below |
 | `src` | Which list has the edit: `scoreboard`, `ice` or `both` |
 | `pre_tir`, `pre_t70` | The edit's pre-window TIR and t<70, % |
 | `n_placebo` | Placebo days averaged (always 10) |
@@ -31,6 +42,21 @@ Built by `analysis/dist_views/placebo_ref.py`, with `EXTRA_EVENTS="e32:ice:<path
 | `{…}_b0` … `_b7` | Change in mean BG in local 3-hour bands (b0 = 00–03), mg/dL |
 
 The metrics are the scoreboard scorer's. On additive's pilot control dates the two scorers agree exactly.
+
+## Join on `eid`, never on the `event` ordinal
+
+Until 2026-12-17 this file carried no event id, and the obvious substitute is wrong in a way that **looks like it
+worked**. The `event` ordinal ranks the events that were **scored** — it is assigned after the 16 events with less
+than 5 days of CGM are dropped — so for a person with a skipped edit, ordinal 2 here is their third edit. An outside
+event list joined on (`pool`, `alias`, `event`) therefore matches every row and silently pairs some predictions with
+the wrong event. Measured when eda hit it: the join succeeded on **128 of 128** events against replay's own event
+table and still put a **maximum error of 11.9 points of TIR** into the reference column, moving replay's published
+ΔTIR correlation from **+0.498 to +0.458**.
+
+`eid` and `day` are now in the file for this reason; every pre-existing column is byte-identical to the 2026-12-14
+publication, verified column by column against `runs/2026-12-14-placebo-ref/placebo_events.csv` (714 of 714 rows, all
+numeric columns agreeing to the file's 2-decimal rounding; the `src` labels are the same three groups renamed,
+365 / 293 / 56). **Anything computed off the ordinal needs re-deriving.**
 
 ## Placebo days and matching
 
