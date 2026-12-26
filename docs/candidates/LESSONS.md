@@ -832,3 +832,22 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     key.** Three installs read as GBAF "on 76 / 69 / 81 % of cycles"; each is 100 % of the cycles whose build wrote
     `algorithmExperiments`, and unknown before. The check is two numbers side by side per person: share of cycles
     carrying the key, share declaring the experiment. Equal means "always on where observable".
+
+33. **A value nobody chose rides into an arm through the base command, and a scorer written later reads the stale
+    copy (2026-12-24, E81 → E102, C83, E103).** Three instances of one shape in a fortnight:
+    - A donor's deployed `--integral-rc` in a base command turns integral RC on in every arm, because the engine ORs
+      it into the candidate. *Check at build time, in any driver that copies a command line:*
+      `grep -c -- '--integral-rc' jobs/commands.tsv` *prints 0 for a stock-arm run (it printed 570).*
+    - The fix re-ran the donors into a new folder and left the old files where every later scorer looked.
+      *Check: one known donor's value in the directory the scorer actually reads* (`d03` current Loop own entries
+      TIR 59.13 fixed, 61.38 stale), *and the scorer's baseline row against the entry that published the fix.* Two
+      independent re-derivations that read the same directory agree about the estimator and cannot disagree about
+      the inputs. **Replace stale files in place, or move them; do not leave both.**
+    - The generator driver did the same through `donor_flags` for 39 of 166 donors. It cancels in a Loop-arm
+      difference and **does not cancel against an arm that ignores the flag** (Loop Adaptive): the one-arm case is
+      the one to look for first.
+    - **Keep what each replay actually ran**: the resolved controller per donor beside the commands, and the argv
+      where a wrapper rewrites it. Job 878's own command lines were not kept, and the substitute was a re-run.
+    - **A byte-identity control on the generator holds only within one launch context.** Rollouts launched by hand
+      outside the queue runner differed from the queued ones by 0.0001 to 0.035 mg/dL at equal row counts, cause not
+      established. Run the control inside the same job as the thing it certifies.

@@ -26,6 +26,14 @@ actually heading is measured by neither, and remains open.** Every number below 
 were built on the same covariate throughout — what changes is what they are about. Full entry: ice
 LESSONS 344.
 
+## CORRECTION 2026-12-25 — "defends far less at night" does not survive its control
+
+This note says the field "defends far less at night" and promises the clock term. The same detector at a downward
+crossing of 130, where no low defense is expected, shows the same day-minus-night gap: +0.277 against +0.303 at 70,
+difference +0.026 [-0.010, +0.062] over 204 donors (110: +0.325). The detector reads daytime ICE, mostly meals, at
+every level. Withdrawn as a finding about low defense; do not cite or build on the night figures from this note or
+from ice LESSONS 343 and 345. The generator's kernel never carried a clock term. Full entry: ice LESSONS 369.
+
 ## It does not contradict your 2026-12-20 handoff — it measures the other axis
 
 Your note and review's refit measure **whether the field defends at all**, by probit on the pre-decision cut

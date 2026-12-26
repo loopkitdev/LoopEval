@@ -1,8 +1,8 @@
 # PRIVATE.md — local site config (never commit / never publish)
 
 Copy this file to `PRIVATE.md` (`cp PRIVATE.example.md PRIVATE.md`) and fill in the
-Nightscout sites you analyze. `PRIVATE.md` is **git-ignored**, and `CLAUDE.md` imports it,
-so your LoopEval agent has this context automatically.
+Nightscout sites you analyze. `PRIVATE.md` is **git-ignored**. `CLAUDE.md` points to it without importing it,
+so your LoopEval agent reads it when a task needs a site or a host, not on every turn.
 
 This file holds **real Nightscout URLs, tokens, and per-dataset replay config**. Nightscout
 data is a real person's medical data. **Nothing in here goes into the repo, a report, a PR,

@@ -341,6 +341,9 @@ struct SimulateBodyFlags: ParsableArguments {
     @Option(name: .customLong("high-response-model"), help: "JSON LowResponseModel with mirror: true (research): the high-side defense (walks, unlogged corrections) in the expected-value difference form — h(counterfactual) minus h(field), subtracted. Requires --candidate-counterfactual.")
     var highResponseModel: String? = nil
 
+    @Flag(name: .customLong("low-response-keep-when-lower"), help: "RESEARCH (TIDEPOOL-364), off by default. With the trigger body: while the replayed glucose is at or below the recorded glucose, do not subtract more of the person's recorded low treatment than the replay adds at that step. Without it a replay that stays low after its one treatment keeps losing the recorded treatments and can fall without limit.")
+    var lowResponseKeepWhenLower: Bool = false
+
     @Option(name: .customLong("low-response-subtract-csv"), help: "CSV (t ISO8601, delta mg/dL) of the FIELD's low-response effect per CGM sample (change since the previous sample), removed from the field's glucose change in the counterfactual advance — an ICE adjustment, never an absolute-CGM edit. Pair with --low-response-model. Requires --candidate-counterfactual.")
     var lowResponseSubtractCsv: String? = nil
 
@@ -421,6 +424,18 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
 
     @Option(name: .long, help: "Thinned announcing: manual boluses up to this many minutes after a dropped meal count as its meal bolus. Default 60.")
     var candidateCarbThinBolusAfterMin: Double = 60
+
+    @Option(name: .long, help: "Fewer manual boluses: the candidate keeps each of the person's manual boluses in --candidate-manual-bolus-class with this probability (deterministic per bolus and seed). Carb entries stay. Baseline unchanged. Default 1 (off).")
+    var candidateManualBolusKeepFraction: Double = 1
+
+    @Option(name: .long, help: "Fewer manual boluses: seed for which boluses are kept. Default 0.")
+    var candidateManualBolusKeepSeed: Int = 0
+
+    @Option(name: .long, help: "Which manual boluses --candidate-manual-bolus-keep-fraction and --candidate-manual-bolus-scale act on: all, meal (inside the thinning window of a logged meal) or correction (every other). Default all.")
+    var candidateManualBolusClass: String = "all"
+
+    @Option(name: .long, help: "Smaller manual boluses: the candidate delivers the person's manual boluses in --candidate-manual-bolus-class at this multiple of their volume (verbatim and IOB-adjusted passthrough; for the recommendation mode use --candidate-manual-bolus-rec-scale). Baseline unchanged. Default 1 (off).")
+    var candidateManualBolusScale: Double = 1
 
     @Option(name: .long, help: "IOB-cover hedge: active while BG >= --candidate-cover-bg-min and IOB x ISF >= this x (BG - target midpoint). 0 = off.")
     var candidateCoverK: Double = 0
@@ -1022,6 +1037,7 @@ extension SimulateCommand {
     var lowResponseModel: String? { get { body.lowResponseModel } set { body.lowResponseModel = newValue } }
     var highResponseModel: String? { get { body.highResponseModel } set { body.highResponseModel = newValue } }
     var lowResponseSubtractCsv: String? { get { body.lowResponseSubtractCsv } set { body.lowResponseSubtractCsv = newValue } }
+    var lowResponseKeepWhenLower: Bool { get { body.lowResponseKeepWhenLower } set { body.lowResponseKeepWhenLower = newValue } }
     var cfGapReanchorMin: Double { get { body.cfGapReanchorMin } set { body.cfGapReanchorMin = newValue } }
     var patientIsf: String { get { body.patientIsf } set { body.patientIsf = newValue } }
     var patientInsulinModel: String? { get { body.patientInsulinModel } set { body.patientInsulinModel = newValue } }

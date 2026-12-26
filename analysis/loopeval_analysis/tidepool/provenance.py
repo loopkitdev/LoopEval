@@ -23,6 +23,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+from datetime import datetime
 import os
 import secrets
 import shutil
@@ -137,6 +138,27 @@ def _v42_affected(dirpath):
     return False
 
 
+def _v45_affected(dirpath):
+    """v45 ends an override that has NO end record from the pump's scheduled rate. The file does not
+    say how an end was resolved, so this is the widest set that CAN differ: an indefinite window with
+    a needs factor 0.15 or more from 1 whose end is the export's end or the next window's start
+    (within 10 s). rep_v33: one of 155 people has one inside a replay window."""
+    try:
+        t = json.load(open(os.path.join(dirpath, "therapy.json")))
+        ws = sorted(t.get("overrideWindows") or [], key=lambda w: w["start"])
+        export_end = max(b["endDate"] for b in t["basal"])
+    except Exception:
+        return None                       # can't tell -- treat as affected
+    ms = lambda x: datetime.fromisoformat(x.replace("Z", "+00:00")).timestamp()
+    for i, w in enumerate(ws):
+        f = w.get("factor")
+        if not w.get("indefinite") or f is None or f != f or abs(f - 1.0) < 0.15:
+            continue
+        if w["end"] >= export_end or (i + 1 < len(ws) and 0 <= ms(ws[i + 1]["start"]) - ms(w["end"]) <= 10):
+            return True
+    return False
+
+
 # What each bump actually CHANGED, keyed by the version that introduced it.
 #
 # A bump marks every older export STALE -- "known-wrong, re-export" -- and `--purge --yes` deletes.
@@ -156,6 +178,9 @@ _VERSION_EFFECT = {
     42: ("override windows of two distinct enactments overlapped (the engine now supersedes at read"
          " time as well, so an affected export replays correctly -- re-export only to fix the file)",
          _v42_affected),
+    45: ("an indefinite override with no end record ran to the next enactment or the export's end; it now"
+         " ends where the pump's scheduled rate returns to the schedule (re-export to apply)",
+         _v45_affected),
 }
 
 
