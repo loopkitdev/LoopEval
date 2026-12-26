@@ -2199,3 +2199,19 @@ sibling directory leaves every downstream script reading the old files without a
    - Check for a clipped dial: print the dose parameter (`tdd` in the command JSON) across the grid per person; an
      identical value at several g means that person is on a clip and the dial is not acting on them.
    - `runs/2026-12-25-adaptive-rep-measured/` tenth.txt, losers.txt, under60.txt.
+
+65. **The prior-TIR term of the per-person scale moves insulin from low-TIR people to high-TIR people, and on the
+   representative cohort that is a net loss (2026-12-25, job 894; diagnostic at fixed g 0.675, not placed; mine, sent to
+   review).** Term removed with one common factor (0.916) holding the cohort's weighted geometric-mean scale: cohort mean
+   TIR gain +1.72 -> +3.15 (paired +1.43 [+0.62, +2.22]), t<70 +0.022 [-0.032, +0.075]; people under 60 TIR on current
+   Loop +5.73 -> +11.06; people at 80 and over -2.82 -> -4.21; weight losing more than 3 points 15 -> 23 %; 10th
+   percentile -5.17 -> -4.91. Without the common factor (8.6 % more insulin): +4.42, t<70 +0.128 [+0.069, +0.192].
+   Under the rule as it is, 30 people (19 % of weight) sit on the 0.5 clip at the placed setting.
+   - Predicted beforehand (EXPECTED.md): under-60 group up 1 to 3; it rose 5.3 to 7.2. Named as the surprise: equal-dose
+     variant above base by more than 1; it is.
+   - Not separated: the term from the 0.5 floor. Not known: the same on the broad bed, where the term was fit.
+   - The worst person (-23.7) has no prior record: scale 1, set point falls back to 140 against a person at 122 on current
+     Loop. Check before attributing a worst case to the scale: print that person's prior row; an empty one means fallback.
+   - Removing a term from a multiplicative scale changes the cohort's mean dose; a fixed-setting comparison needs the
+     variant renormalized to the same mean, or it measures "more insulin".
+   - `runs/2026-12-25-adaptive-scale-term/`.
