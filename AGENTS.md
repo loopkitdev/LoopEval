@@ -101,6 +101,10 @@ key, which check, what the passing and failing values looked like. The recurring
 a lookup, join or filter that silently matches nothing, or the wrong thing, and returns output
 that looks like a good result; a cheap check that could disagree catches it, care does not.
 
+**Lessons and handoffs from before 2026-12-25 are in `docs/archive/2026-12-25/`.** A reference to
+`docs/<role>/LESSONS.md` or a dated handoff written before then means the file of that name there. Do
+not read the archive by default; open one file when a card or document cites it.
+
 ## Checking your own work
 
 Every role checks its own work against `docs/agents/verification.md` before review sees it. Each
