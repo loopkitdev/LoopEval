@@ -2,8 +2,7 @@
 
 LoopEval evaluates **insulin-dosing algorithms** (Loop's LoopAlgorithm, oref/OpenAPS via
 OpenAPSSwift) and candidate changes to them, by replaying real CGM + insulin data, to estimate
-the therapy impact of a change **before it is ever tried on a person**. It is safety-critical
-work: dosing errors cause hypoglycemia, which can be immediately dangerous.
+the therapy impact of a change **before it is ever tried on a person**.
 
 **What we are optimizing: time in range 70–180 up, AND time below 70 down.** A gain on one that
 costs the other is not a gain. Time below 54 is a guard, not a target: report it beside every
