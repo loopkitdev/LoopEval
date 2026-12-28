@@ -1,4 +1,4 @@
-"""Operating-band scoring (docs/FRONTIERS.md → Scoring; docs/GOALS.md).
+"""Operating-band scoring (docs/OVERVIEW.md → Scoring; docs/GOALS.md).
 
 A candidate is an improvement iff, with the insulin-needs dial free to move inside the
 donor's OPERATING BAND (validated multiplier ± 0.1), it reaches a point that strictly

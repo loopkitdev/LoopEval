@@ -1,23 +1,16 @@
 # LoopEval docs
 
-Guides for the two main workflows and the simulator internals. Everything here renders on
+One guide, the simulator internals and the records. Everything here renders on
 GitHub — no build step, no server.
 
-- **[Overview](OVERVIEW.md)** — start here:
-  - the three simulation mechanisms (measured-ICE replay, the ICE generator, the additive
-    simulator) and when to use each;
-  - fidelity checks, and the natural experiments that test each simulator against real changes;
-  - how a candidate change earns a verdict.
-- **[Running the simulators](SIMULATORS.md)** — the run command and reference setup for replay, the ICE
-  generator and the additive simulator, and the controller flag sets they share.
+- **[Guide](OVERVIEW.md)** — start here: the three simulators and how to run each, how they are checked against
+  real changes, and how a candidate change earns a verdict and is scored.
 - **[Goals](GOALS.md)** — what the project is currently trying to find.
 - **[Candidate ledger](candidates/README.md)** — every candidate tried, with runs, numbers and verdicts.
 - **[Handoffs](handoffs/)** — findings one role passes to another (natural-experiment results among them).
 - **[Simulator guide](simulator-guide/)** — how the closed-loop counterfactual simulator works:
   the substrate, the physiological counterfactual, the sensitivity-fidelity model, disruption
   handling, candidate levers, and scoring. The deep reference.
-- **[Frontier experiments](FRONTIERS.md)** — *"does this change actually help?"* The lift method:
-  sweep a candidate against the insulin-needs reference and score TIR vs t<54.
 - **[Case studies](CASE_STUDIES.md)** — *"is the simulator (and the candidate) behaving
   correctly?"* Multi-panel plots of one window to root-cause a surprising outcome number.
 - **[Loop algorithm classes](loop-algo-classes.md)** — deployed-Loop vs LoopAlgorithm-package

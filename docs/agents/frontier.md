@@ -6,7 +6,7 @@ Tuning the simulators belongs to their own roles; frontier runs candidates on th
 
 ## How a candidate is judged
 
-- **The scoring definition is `docs/FRONTIERS.md` → Scoring.** A candidate improves only if, with the insulin-needs
+- **The scoring definition is `docs/OVERVIEW.md` → Scoring.** A candidate improves only if, with the insulin-needs
   dial free to move, it reaches a point better on both axes than the reference curve. Movement along the curve is not
   a gain.
 - **Cohort results go through `loopeval_analysis.one_setting`:** one setting per candidate, placed where every

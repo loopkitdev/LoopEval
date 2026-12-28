@@ -9,7 +9,7 @@ settings to manage. A candidate is judged by closed-loop outcomes, never by how 
 - **Reference:** LoopAlgorithm as the project scores it (guard and runway, each donor's deployed configuration), with
   stock Loop beside it.
 - **A candidate's own scale is its dial.** Sweep it and compare with the reference swept on insulin needs, by
-  `docs/FRONTIERS.md` → Scoring. Matching or beating the reference curve is the claim.
+  `docs/OVERVIEW.md` → Scoring. Matching or beating the reference curve is the claim.
 - **Beds, in order:** donor replay with entries, then without entries and user boluses; the ICE generator for the
   change in lows; the additive simulator for ground truth and stress. Iterate on a fixed subset, then re-score on
   people and weeks the form never saw.

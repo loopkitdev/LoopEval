@@ -1381,7 +1381,7 @@ generator"* until 2026-12-17; §6.6 records why that was withdrawn and what is n
 | `docs/simulator-guide/README.md` | Technical description of measured-ICE replay |
 | `docs/simulator/LESSONS.md` | Dated defect and verification record for the engine |
 | `docs/loop-algo-classes.md` | Deployed-app versus algorithm-package behavior classes |
-| `docs/FRONTIERS.md`, `docs/candidates/README.md` | Candidate scoring method and the full ledger, failures included |
+| `docs/OVERVIEW.md`, `docs/candidates/README.md` | Candidate scoring method and the full ledger, failures included |
 | `scripts/golden.py` | The reference-trace suite |
 | `AGENTS.md` | Shared working rules, including the trap register cited throughout §7 |
 

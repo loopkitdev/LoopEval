@@ -23,7 +23,7 @@ I've read the requested files and written the summary below. Paths are relative 
 
 **Counter-regulation floor (§8).** When the counterfactual is below the onset threshold, `crVelocity = defense(counter) − defense(real_BG)`, with `defense = min(gain·(onset−bg), max)`.
 - It is gated on counter < onset (fix `876a08a`). Without the gate, high-running candidates were driven below the real trace.
-- It is off by default. Whole-trace runs use onset 54 / gain 0.4 / max 8 (`docs/FRONTIERS.md` §3). The episodic meal evaluation leaves it off.
+- It is off by default. Whole-trace runs use onset 54 / gain 0.4 / max 8 (the frontier guide, since merged into `docs/OVERVIEW.md`). The episodic meal evaluation leaves it off.
 - The docs call it a crude rescue-carb proxy, not physiology: glucagon response is lost in T1D. Its shape is unphysical (an instantaneous ramp of about 5.6 mg/dL/min at 40, against an observed recovery maximum of 2.6–3.3). So it over-recovers deep lows and flatters candidates that dose more.
 - Characterization: 243 real low episodes, median trough about 60 mg/dL.
 - Planned replacement, not built: a BG-triggered rescue-carb model with the real rescue removed from ICE.
@@ -102,7 +102,7 @@ bddp04 is excluded: its sim t<54 runs 2.5–12.2% and never reaches the field's 
 
 ## 3. Evaluation method
 
-Sources: `docs/FRONTIERS.md` → Scoring; `docs/GOALS.md`; `analysis/loopeval_analysis/{band,frontier,scoring}.py`.
+Sources: `docs/OVERVIEW.md` → Scoring; `docs/GOALS.md`; `analysis/loopeval_analysis/{band,frontier,scoring}.py`.
 
 - **Reference curve.** Stock Loop is swept on the **insulin-needs dial** f (basal ×f, ISF ÷f, CR ÷f), a preset-style single aggressiveness knob. An ISF-only dial was rejected because it overstates lift. Canonical example: a "halve meal boluses" lever showed +0.185 lift against the ISF dial and +0.036 against insulin needs.
 - **Lift.** Signed, axis-normalized closest distance from a candidate (TIR, t<54) point to the reference polyline. Positive means below-and-right (more TIR, fewer lows); about 0 means the change is a slider on the dial.

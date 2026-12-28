@@ -5,7 +5,7 @@ The history of every algorithm-change candidate tried against the goal in
 **Add an entry (status `planned`) before running a candidate; update it when scored.**
 A candidate that isn't here didn't happen. Aliases only — never a URL, token, or donor id.
 
-Scoring rule: [docs/FRONTIERS.md → Scoring](../FRONTIERS.md) — insulin-needs dial, strict
+Scoring rule: [docs/OVERVIEW.md → Scoring](../OVERVIEW.md#scoring) — insulin-needs dial, strict
 dominance in the operating band (validated multiplier ±0.1), paired block-bootstrap CI
 (`loopeval_analysis.band.band_report`; driver `runs/2026-08-24-unannounced/score_band.py`).
 Verdicts: **IMPROVES** (band-lift CI > 0 and some in-band point strictly dominates the

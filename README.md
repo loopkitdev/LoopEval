@@ -58,13 +58,13 @@ and messages are not localized.
 - how real settings edits and strategy switches check each simulator against the field;
 - how a candidate algorithm change earns a verdict.
 
-**[docs/SIMULATORS.md](docs/SIMULATORS.md)** gives the command to run each of the three simulators from `main`.
+The same page gives the command to run each of the three simulators from `main`.
 
 ## The two main workflows
 
 Most work with LoopEval is one of these — each has a full walkthrough:
 
-**1. Frontier experiments — [docs/FRONTIERS.md](docs/FRONTIERS.md).** Run a candidate
+**1. Frontier experiments — [docs/OVERVIEW.md](docs/OVERVIEW.md#how-a-candidate-earns-a-verdict).** Run a candidate
 algorithm/settings change through the closed-loop counterfactual simulator over real
 data, score TIR and time-below-54, and compare against the stock algorithm swept along
 the insulin-needs dial (the *reference curve*). A change matters only if it has **lift** —
@@ -113,9 +113,9 @@ Then, before trusting any outcome numbers from the site:
 2. **Match the deployed configuration** — insulin model (`--insulin-type`; verify IOB
    against devicestatus), retrospective-correction mode (`--integral-rc` for IRC
    periods), deployed-Loop emulation flags, Temporary Overrides, and edited carb
-   entries. See [docs/FRONTIERS.md §2](docs/FRONTIERS.md).
+   entries. See [docs/OVERVIEW.md → Running them](docs/OVERVIEW.md#running-them).
 3. **Generate the per-site disruption overlays** (pump outages, CGM gaps) and, where
-   applicable, carb-revision / override overlays. See [docs/FRONTIERS.md §1](docs/FRONTIERS.md).
+   applicable, carb-revision / override overlays. See [docs/OVERVIEW.md → Running them](docs/OVERVIEW.md#running-them).
 4. **Validate**: a stock ISF sweep's TIR-vs-t<54 curve should pass through the site's
    real deployment point. If it doesn't, the config in step 2 is wrong — fix that
    before evaluating candidates.
