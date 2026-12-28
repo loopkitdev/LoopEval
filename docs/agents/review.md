@@ -75,7 +75,7 @@ role proposes the change; the owner makes it, or Pete assigns it. Removing is a 
 8. **Both axes hold.** TIR up AND t<70 down (t<54 reported, and a jump in it disqualifies); IOB at
    crossing 54 beside it. A win on one that costs the other is not a win.
 9. **The simulator was behaving.** If the claim rests on a mechanism firing, a case-study plot of an
-   event shows it firing as described (verification.md § case studies).
+   event shows it firing as described (`docs/CASE_STUDIES.md`).
 10. **Deployed, not just scored.** A rule that re-reads its own effect (needs from recent CGM, an
     adapter) is checked for what repeated application does, not only for one static window.
 11. **One copy.** Does the result rest on a private copy of shared code or data (a forked harness, a local σ file, a

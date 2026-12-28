@@ -152,9 +152,8 @@ rule below came from several real failures here; the instances are in the role l
     recurring shape is **a measurement taken at a point the data itself chose**, invisible because the
     output has the right type and size: a matched-lows delta read at the arm's own time below 70 lets
     an arm buying range with lows be merely re-placed, so its delta improves while the person is worse
-    off. Askable *before* the check is written, which "is this answer suspiciously clean" is not. Three
-    instances and the variant that walked through both a written rule and an implementation built to
-    enforce it are in `verification.md`.
+    off. Askable *before* the check is written, which "is this answer suspiciously clean" is not. The
+    recorded instances are in the long form of `verification.md` (`git show 4ff9b80f:docs/agents/verification.md`).
 
 ## Design principle: change the controller's inputs, not its output
 
