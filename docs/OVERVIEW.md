@@ -91,10 +91,10 @@ models the person as a second controller.
   of a meal bolus as a low on the way and ignores the carbs. A carbs-aware retrain is the fix in progress.
 - **Direction:** named physiology goes in one component at a time, glucose effectiveness first, then
   counter-regulation. Each comes out of the training target, so the network then learns the **residual**: ICE minus
-  the modeled components (`docs/handoffs/2026-10-24-ice-mechanistic-components.md` and the reply beside it).
+  the modeled components (`docs/archive/2026-12-25/handoffs/2026-10-24-ice-mechanistic-components.md` and the reply beside it).
 - **Run it:** `simulate --candidate-counterfactual --external-plant '<plant_v3 command>' --plant-behavior`. The code
   is in `analysis/loopeval_analysis/ice_gen/` (the plant is `plant_v3.py`), and the lessons are in
-  `docs/ice/LESSONS.md`. Owner: the **ice** role (`docs/agents/ice.md`).
+  `docs/archive/2026-12-25/ice/LESSONS.md`. Owner: the **ice** role (`docs/agents/ice.md`).
 
 ### 3. Additive simulator: compose the person
 
@@ -243,7 +243,7 @@ reference, predicted from the pre-edit window.
   0.76 / 0.79 with that threshold), down from about twofold before an engine fix. Its standing limit is the TIR side:
   the twins predict about 0 where the reference shows +2.9. It also gets the field's control-level pattern wrong — in
   the field, people already in tight control gain no TIR and more lows from extra insulin, while everyone else gains
-  TIR at no cost in lows (`docs/handoffs/2026-10-24-additive-response-by-control-level.md`).
+  TIR at no cost in lows (`docs/archive/2026-12-25/handoffs/2026-10-24-additive-response-by-control-level.md`).
 
 The practical rule is to **rank candidates on ΔTIR and Δt<70 from replay and the generator**, treat the size of a TIR
 gain as **a floor from every tool**, and **name the body beside any low-range number**. Where the two tools disagree
@@ -261,8 +261,8 @@ three distinct quantities here have been called a "spread ratio" — see the sco
 withdrawn.) A method written once in the map does not survive by itself; it survives by the
 documents that quote it saying which measure they used.
 
-Evidence: `docs/credibility/` in full, `docs/handoffs/2026-10-26-frontier-low-side-t70.md`, ledger entries M11 and
-E56, and `docs/ice/LESSONS.md` 143–148.
+Evidence: `docs/credibility/` in full, `docs/archive/2026-12-25/handoffs/2026-10-26-frontier-low-side-t70.md`, ledger entries M11 and
+E56, and `docs/archive/2026-12-25/ice/LESSONS.md` 143–148.
 
 ## How a candidate earns a verdict
 
