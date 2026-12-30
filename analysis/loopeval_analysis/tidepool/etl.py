@@ -347,7 +347,16 @@ from . import cgm_streams as _cgm
 #      back at the schedule is 09-24 12:37Z. 308 scored hours were replayed at 0.75 of the person's needs. Applies
 #      only where the factor is 0.15 or more from 1 and the pump's readings are known to follow overrides; of 155
 #      rep_v33 people one has such an override inside a replay window. Tests: analysis/tests/test_open_override_end.py.
-DATA_VERSION = 45
+#  46  a CGM reading stamped up to 60 s AFTER the loop cycle it triggered is restamped to 1 s before that cycle
+#      (_restamp_clock_ahead). A sensor whose clock runs ahead of the phone's stamps its reading a few seconds after
+#      the decision the reading caused; the replay shows a decision only readings stamped at or before it, so it
+#      handed Loop the previous reading, 5 minutes old. Applied only where Loop's recorded forecast start
+#      (bgForecast[0]) equals, within 2 mg/dL, the reading stamped just after the decision and is nearer to it than
+#      to the latest reading at or before the decision. rep_v33: 5 of 70 Loop people above 1.5 % of decisions (h08 27 %, bddp05 13 %,
+#      d12 12 %, d06 7 %, bddp03 3 %); h08 recommendation match 0.695 -> 0.786 (TIDEPOOL-402). Because these cycles
+#      no longer count as stale, a person can drop under the 2 % stale-rate guard and have the remaining stale
+#      readings post-dated where before none were. Tests: analysis/tests/test_restamp_clock_ahead.py.
+DATA_VERSION = 46
 TWIIST_ORIGIN = "com.dekaresearch.twiist"
 ALL_GUARD_MIN_MS = 3 * 3600000
 
@@ -991,6 +1000,48 @@ def _stale_cgm_decisions(user, s_ms, e_ms, glucose, tol_mgdl=2.0):
 
 
 
+CLOCK_AHEAD_MS = 60_000    # a reading stamped this soon after a cycle can be the one that triggered it
+CLOCK_AHEAD_MGDL = 2.0     # ... when Loop's recorded forecast start equals it (mmol rounding)
+
+
+def _restamp_clock_ahead(glucose, anchors, window_ms=CLOCK_AHEAD_MS, tol_mgdl=CLOCK_AHEAD_MGDL):
+    """Restamp readings a clock-ahead sensor stamped just after the loop cycle they triggered (DATA_VERSION 46).
+
+    `glucose`: the export's [{startDate, quantity, ...}] list; `anchors`: [(decision t_ms, Loop's recorded forecast
+    start in mg/dL)]. For a decision whose anchor equals (within `tol_mgdl`) the first reading stamped within
+    `window_ms` after it, and is nearer to that reading than to the latest one at or before the decision, that
+    reading's startDate becomes decision - 1 s. Readings carrying a
+    receivedDate are left alone, and so is a reading whose new stamp would not stay after the reading before it.
+    Returns (glucose sorted by startDate, number restamped). Moving the decision instead does not work: the cycle
+    then sees its own dose (h08 0.735 against 0.786).
+    """
+    import bisect
+    rows = sorted(((_iso_to_ms(x["startDate"]), x) for x in glucose if _iso_to_ms(x["startDate"]) is not None),
+                  key=lambda r: r[0])
+    times = [t for t, _ in rows]
+    moved = {}                                   # index -> new t_ms
+    for t_ms, v in sorted(anchors):
+        t_ms = int(t_ms)
+        i = bisect.bisect_right(times, t_ms) - 1
+        j = i + 1
+        if j >= len(rows) or j in moved or times[j] - t_ms > window_ms:
+            continue
+        x = rows[j][1]
+        off = abs(float(x["quantity"]) - v)
+        if "receivedDate" in x or off > tol_mgdl:
+            continue
+        if i >= 0 and abs(float(rows[i][1]["quantity"]) - v) <= off:
+            continue                             # the reading the replay would feed fits the anchor at least as well
+        new = t_ms - 1000
+        if i >= 0 and new <= moved.get(i, times[i]):
+            continue
+        moved[j] = new
+    for j, new in moved.items():
+        rows[j][1]["startDate"] = _iso(new)
+    out = sorted((x for _, x in rows), key=lambda x: _iso_to_ms(x["startDate"]))
+    return out, len(moved)
+
+
 def _dedup_minute(glucose):
     """First reading per 1-min bucket (Tidepool has duplicate uploads; dupes break the velocity/ICE grid)."""
     seen, out = set(), []
@@ -1612,6 +1663,10 @@ def export_donor(user, start, end, outdir, insulin_type=None):
     kept, cgm_report, cgm_summary = _cgm.select(readings, anchors)
     glucose = (_loop_view(g, kept, cycles, fc_anchor) if has_loop_cgm
                else _dedup_minute([{"startDate": _iso(t), "quantity": v} for t, v in kept]))
+    glucose, clock_ahead = _restamp_clock_ahead(glucose, anchors)
+    if clock_ahead:
+        print(f"{user}: {clock_ahead} CGM reading(s) stamped just after the loop cycle they triggered "
+              f"(sensor clock ahead), restamped to 1 s before it; {len(anchors)} cycles with a forecast")
     late_received = sum("receivedDate" in x for x in glucose)
     other_source = sum("provenanceIdentifier" in x for x in glucose)
     if late_received or other_source:
