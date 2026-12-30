@@ -211,6 +211,7 @@ hash have no surviving traces.
 | [E100](#e100--at-equal-lows-the-four-arms-are-not-one-mechanism-loop-adaptive-leads-and-with-no-entries-the-reading-is-clean) | *Experiment*: the four M2-era arms against EACH OTHER at matched weighted-mean t<70, on the existing m1rep replays | Ordering adp > nrB > sB > std in the weighted MEAN (the three Loop arms' medians all span zero). Adaptive's no-entry lead survives matching on the guard column (`std - adp` -3.77 [-5.64, -1.91]) and holds the best worst-case t<54; with own entries it carries a broad severe-low penalty (63 % of weight over 0.25 against 36-39 %) | measured, amended twice the same day | Registered prediction (all gaps near zero, the arms being one mechanism) refuted. Loop Adaptive's OWN placement is outside its replayed nat grid -- only the direction that moves it up to the others' low side is readable. Its other three objections stand |
 | [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) | *Correction*: E91, E95–E101, C56, C80, C81, C82 re-scored on the fixed replays of the 19 field-IRC donors (scorers read pre-fix m1rep files; three runs inherited the flags) | — | done (job 875 + scorer re-runs) | **Current Loop 68.00 / 64.75 / 60.44, not 68.51 / 65.78 / 61.66; gap to 70 % 0.43 / 2.63 / 7.31 (was 0.39 / 1.93 / 6.23).** Mean gains move ≤ 0.1. No entry's reading changed; five intervals moved across zero (listed). Loop Adaptive's no-entry lead at matched t<70 shrinks by 0.35–0.43 |
 | [E103](#e103--correction-2026-12-24-loop-adaptives-generator-figures-e84-e77-with-the-loop-arms-on-standard-rc) | *Correction*: E84 and E77's generator line rescored with the 39 integral-RC donors' Loop arms re-run stripped (job 878); adaptive's figures, re-derived by review | — | done | **Loop Adaptive's generator gain over current Loop rises: own entries median +1.8 to +3.0 by training (was +1.4 to +2.6); over gr2 + slow RC +2.7 to +3.9 (was +2.3 to +3.7).** Burden and guard hold before and after |
+| [E106](#e106--field-people-who-switched-between-temp-basal-and-automatic-bolus-warehouse-wide) | *Experiment*: Loop users in the Tidepool warehouse who switched dosing strategy, before against after, net of matched people who did not switch (109 to automatic bolus, 51 to temp basal) | — | done 2026-12-30 (project; self-checked, not independently re-derived) | **Automatic bolus is worth about +2 TIR with no measurable change in lows.** To automatic bolus: TIR +2.14 ± 0.67, t<70 +0.11 ± 0.15, t<54 +0.01. To temp basal: TIR −0.42 ± 0.99, t<70 +0.18 ± 0.29. Pooled toward automatic bolus: TIR +1.59 [+0.49, +2.65], t<70 +0.02 [−0.26, +0.29]. The local +5 (M11's 41 switchers) was a small sample that sat high. A recommendation about a default, not a candidate mechanism |
 | [E105](#e105--correction-2026-12-25-rows-that-mixed-a-stored-statistic-with-a-fresh-one-e91s-base-arm-loop-adaptives-rep-row) | *Correction*: C56, E91 and E88 rows re-scored with the bar and the arms on one disruption mask; E91's base arm is sBN, not B; E102's "no mixed pair"; Loop Adaptive's rep row with the fixed g 0.70 files; E103's one-training figures; C80's defended-share premise | — | done 2026-12-25; not yet re-derived | **No reading changed**: every interval that spanned zero still does. C80's premise item 3 is not shown (the rejection does not rest on it) |
 | [E104](#e104--an-as-deployed-reference-arm-on-the-representative-cohort) | *Experiment*: current Loop as people run it. Each rep_v33 person on their own deployed configuration (integral RC and/or the glucose-based factor where deployed), ×1.00, own / half / no entries; the stock `pure` arm stays beside it | — | done 2026-12-25; rebuilt the same day for five people whose deployed settings were corrected (TIDEPOOL-402); rebuild not re-derived | **As deployed is +0.51 TIR [+0.29, +0.79] and +0.05 t<70 over stock** on the cohort (the 22 people whose setup differs: +2.86, +0.30), and closes those people's gap to the field from −3.15 to −0.29. Against it gr2 + standard RC gains +0.87 where it gained +1.17 against stock; the other arms are placed at more insulin and move by less than their placement uncertainty |
 | [E101](#e101--the-class-1--class-2-switch-is-worth-005-to-015-tir-at-equal-lows-and-it-sits-under-every-vs-current-loop-number) | *Experiment*: does any ledger bed mix `--mid-absorption-isf`, and how big is the class-1 -> class-2 switch with no mechanism change? | **+0.05 to +0.15 TIR at equal mean t<70** (+0.27 to +0.36 at the deployed dial), t<70 +0.019 to +0.036 | measured | Registered prediction (no bed mixes the flag) REFUTED: every bed does, and the flag tracks the ARM -- current Loop is class 1, every candidate class 2. A-vs-B rows are clean; levels vs current Loop and the guard's own bar are not |
@@ -8647,6 +8648,40 @@ controller curve (project, 2026-12-25), so `sBI` is one flag set apart from `sB`
   equal total, as on the generator. The bottom tenth below `sB`'s.
 - **Limits.** Replayed glucose has no low floor until replay's engine fix (TIDEPOOL-364); the arm is re-placed with the
   others when that lands.
+
+## E106 · Field people who switched between temp basal and automatic bolus, warehouse-wide
+project, 2026-12-30. Observational; no replay. `runs/2026-12-30-strategy-scan/` (`classify.py`, `effect.py`,
+`effect.csv`; per-day pull by `analysis/dist_views/pull_strategy_days.py`). Self-checked, not independently re-derived.
+
+**Question.** What does a Loop user gain or lose on moving between temp-basal dosing and automatic bolus? E57 gave
+TIR +3.5 with t<54 +0.36 on the additive simulator, and M11's 41 local switchers sat near +5.
+
+**Who.** Every Loop uploader with dosing decisions over 14 months: 1,025,032 person-days from 4,262 people, 3,389 of
+them classifiable. Stable on automatic bolus 2,201, stable on temp basal 366, mixed 632, switched to automatic bolus
+129, switched to temp basal 61. With enough CGM on both sides (220 or more readings a day): **109 and 51**.
+
+**Rule** (`strategy_switch.py`, unchanged): one least-squares split in the daily share of automatic-bolus decisions,
+28 or more qualifying days each side, 3 days dropped either side of the split, share at most 0.10 before and at least
+0.90 after (or the reverse). Each switcher is set against 10 people who stayed on the starting strategy, split within
+7 days of the same date and nearest in TIR before it.
+
+| Direction | n | TIR, after − before, net of controls | t<70 | t<54 |
+|---|---|---|---|---|
+| To automatic bolus | 109 | **+2.14 ± 0.67** (median +1.95; range −18.4 to +32.1) | +0.11 ± 0.15 | +0.01 |
+| To temp basal | 51 | −0.42 ± 0.99 | +0.18 ± 0.29 | — |
+| Pooled, signed toward automatic bolus | 160 | **+1.59 [+0.49, +2.65]** | +0.02 [−0.26, +0.29] | — |
+
+- **Must-be-zero check** (controls split at the same dates, scored as if they had switched): TIR −0.11 ± 0.28 and
+  −0.19 ± 0.30; t<70 +0.00 and +0.04 ± 0.07.
+- **The to-automatic-bolus people were already drifting down before they switched:** TIR −1.5 ± 0.6 over the weeks
+  before the split against their controls, so part of the +2.14 may be recovery from the reason they switched.
+- June to October 2026 alone: +2.83 ± 1.20 and −1.31 ± 0.95.
+- **Not separated:** settings changed at the switch. Therapy settings were not pulled.
+- The sizing was wrong: about 600 new switchers and ± 0.15 on lows were expected; 160 and ± 0.28 came back.
+
+**Verdict.** Automatic bolus as the default is worth about **+2 TIR** with no measurable change in time below 70 or
+below 54, and lows are resolved only to about ± 0.3. This is a recommendation about a default, not a mechanism to
+score on the frontier. The 160 are the replay set for the simulator's switch test (M11's successor).
 
 ## E105 · Correction, 2026-12-25: rows that mixed a stored statistic with a fresh one, E91's base arm, Loop Adaptive's rep row
 frontier. Re-scores only; no replay was run. `runs/2026-12-25-samerule/` (`score_c56x.py`, `score_c61x.py`, `adp304_fix.py`,
