@@ -68,8 +68,8 @@ The target is judged on a gain between two arms replayed on the same people.
 1. **Two references.** Stock Loop for everyone stays the reference for ranking candidates. The target's gain is
    also stated against the as-deployed arm (each person on the configuration they really run), replay against
    replay, because a gain over stock is not a gain over what people have today.
-2. **One setting per candidate,** the same for people who announce every meal, some, or none. A candidate does not
-   get a better setting for the people who announce.
+2. **One configuration per candidate.** Every group in a comparison runs the same candidate configuration. It is
+   not tuned separately for people who announce every meal, some, or none, or for any other subgroup.
 3. **No pass mark to a tenth of a point.** Every mean gain is printed with the share of weighted people gaining and
    the bottom tenth of per-person gain beside it.
 
