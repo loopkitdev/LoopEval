@@ -60,7 +60,7 @@ Every engagement stratum is reported beside the weighted figures. A pooled, unwe
 describes nobody.
 
 
-### How the target is judged from replay (the user's decision, 2027-01-01)
+### How the target is judged from replay (the user's decisions, 2027-01-01 and 2027-01-02)
 
 A replayed level cannot decide it: resampling the representative cohort moves its median TIR by about 3 points.
 The target is judged on a gain between two arms replayed on the same people.
@@ -72,6 +72,9 @@ The target is judged on a gain between two arms replayed on the same people.
    not tuned separately for people who announce every meal, some, or none, or for any other subgroup.
 3. **No pass mark to a tenth of a point.** Every mean gain is printed with the share of weighted people gaining and
    the bottom tenth of per-person gain beside it.
+4. **No allowance on lows.** A candidate's weighted time below 70 is no higher than the reference arm's, in each
+   group the guard is checked on. A rise too small for a paired replay to resolve is still a rise. Where a guard
+   that holds with margin is wanted, the candidate's setting is backed off instead.
 
 
 ## Secondary goal: simulators that predict outcomes
