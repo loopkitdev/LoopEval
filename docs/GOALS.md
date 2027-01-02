@@ -75,6 +75,10 @@ The target is judged on a gain between two arms replayed on the same people.
 4. **No allowance on lows.** A candidate's weighted time below 70 is no higher than the reference arm's, in each
    group the guard is checked on. A rise too small for a paired replay to resolve is still a rise. Where a guard
    that holds with margin is wanted, the candidate's setting is backed off instead.
+5. **The guard is not applied within glucose groups, and lows are reported by them.** The guard holds overall and
+   in each announcing group. A candidate may meet it with more lows for people who run high and fewer for people
+   who run low, so the change in time below 70 and below 54 is printed for each group of prior mean glucose
+   beside every result.
 
 
 ## Secondary goal: simulators that predict outcomes
